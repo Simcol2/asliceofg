@@ -187,7 +187,7 @@ async function checkAvailability(){
   state.availability=null;state.availabilityDate=date;
   if(!validIso(date)){setStatus(status,'Choose your date to check availability.');return;}
   if(date<$('co-date').min){setStatus(status,'Choose a future event date.','bad');state.availability=false;return;}
-  if(!state.bookable){setStatus(status,'The cart is temporarily unavailable for online booking. Please email order@asliceofg.com.','bad');state.availability=false;return;}
+  if(!state.bookable){setStatus(status,'The cart is temporarily unavailable for online booking. Please email simone.cole2@gmail.com.','bad');state.availability=false;return;}
   setStatus(status,'Checking availability…');
   try{
     const response=await fetch(`${CONFIG.supabaseUrl}/rest/v1/rpc/get_reservation_item_availability`,{
@@ -212,7 +212,7 @@ function updatePostal(){
   const zone=P.gEventDeliveryZone(value);
   if(!value)setStatus(status,'Enter the venue postal code to confirm delivery.');
   else if(zone)setStatus(status,zone.feeCents?`Extended GTA delivery, setup and collection: ${money(zone.feeCents)} per booking.`:'Delivery, setup and collection are included at no extra charge.','ok');
-  else if(value.replace(/\s/g,'').length>=6)setStatus(status,'This postal code is outside our online booking area. Email order@asliceofg.com and we will see what we can arrange.','bad');
+  else if(value.replace(/\s/g,'').length>=6)setStatus(status,'This postal code is outside our online booking area. Email simone.cole2@gmail.com and we will see what we can arrange.','bad');
   else setStatus(status,'Keep typing your full postal code, for example M5V 2T6.');
   render();
 }
@@ -294,7 +294,7 @@ async function setupCard(){
     state.cardReady=true;setStatus(status,'');status.hidden=true;
   }catch(e){
     state.cardReady=false;
-    setStatus(status,`${e.message||'Could not load secure card entry.'} Please refresh the page or email order@asliceofg.com.`,'bad');
+    setStatus(status,`${e.message||'Could not load secure card entry.'} Please refresh the page or email simone.cole2@gmail.com.`,'bad');
   }
 }
 
@@ -379,8 +379,8 @@ async function submit(event){
     setBusy(false,q);
     if(sent&&!e.fromServer){
       // The request left the browser but no clear answer came back, so a charge may have gone through.
-      showFormError('We could not confirm whether your booking went through. Please do not pay again yet. Check your email and your client portal, or contact order@asliceofg.com and we will confirm right away.');
-    }else showFormError(`${e.message||'Unable to complete your booking.'} If this keeps happening, email order@asliceofg.com.`);
+      showFormError('We could not confirm whether your booking went through. Please do not pay again yet. Check your email and your client portal, or contact simone.cole2@gmail.com and we will confirm right away.');
+    }else showFormError(`${e.message||'Unable to complete your booking.'} If this keeps happening, email simone.cole2@gmail.com.`);
     $('co-form-error').scrollIntoView({block:'center'});
   }
 }

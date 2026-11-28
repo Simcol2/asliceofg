@@ -104,7 +104,7 @@ async function handleBrochureSubmit() {
 
   } catch (err) {
     console.error('Brochure submit error:', err);
-    statusEl.textContent = 'Something went wrong. Email us at order@asliceofg.com';
+    statusEl.textContent = 'Something went wrong. Email us at simone.cole2@gmail.com';
     statusEl.className = 'gifting-modal-status error';
   } finally {
     btn.disabled = false;
@@ -157,7 +157,7 @@ async function handleNewAgentSubmit(e) {
     form.reset();
   } catch (err) {
     console.error('New agent submit error:', err);
-    status.textContent = 'Something went wrong. Email us at order@asliceofg.com';
+    status.textContent = 'Something went wrong. Email us at simone.cole2@gmail.com';
     status.className = 'gifting-modal-status error';
     btn.disabled = false;
     btn.textContent = 'Submit Application';
@@ -213,7 +213,7 @@ async function handleOpenHouseSubmit(e) {
     form.reset();
   } catch (err) {
     console.error('Open house submit error:', err);
-    status.textContent = 'Something went wrong. Email us at order@asliceofg.com';
+    status.textContent = 'Something went wrong. Email us at simone.cole2@gmail.com';
     status.className = 'gifting-modal-status error';
     btn.disabled = false;
     btn.textContent = 'Submit Booking Request';

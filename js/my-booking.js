@@ -122,7 +122,7 @@ function invoiceSection(reservation,items,rows,customer,card){
   return el('section',{'aria-label':'Invoice'},
     el('h3',{text:'Invoice'}),
     el('div',{class:'mb-invoice-head'},
-      el('div',{},el('div',{class:'mb-invoice-brand',text:'A Slice of G'}),el('p',{text:'Toronto, Ontario · order@asliceofg.com'})),
+      el('div',{},el('div',{class:'mb-invoice-brand',text:'A Slice of G'}),el('p',{text:'Toronto, Ontario · simone.cole2@gmail.com'})),
       el('div',{},el('p',{},el('strong',{text:`Invoice ${reservation.booking_number||reservation.id}`})),
         el('p',{text:`Billed to ${customer.name||''} · ${customer.email||''}`}),
         el('p',{text:`Event ${dateLabel(reservation.event_date)}`}),
@@ -142,7 +142,7 @@ function invoiceSection(reservation,items,rows,customer,card){
 function contractSection(reservation){
   const agreement=reservation.accepted_event_agreement;
   if(!agreement)return el('section',{'aria-label':'Contract'},el('h3',{text:'Contract'}),
-    el('p',{},'Your booking follows the A Slice of G ',el('a',{href:'/terms.html',target:'_blank',rel:'noopener',text:'Event Rental Terms & Conditions'}),'. An archived copy was not found for this booking; email order@asliceofg.com if you need one.'));
+    el('p',{},'Your booking follows the A Slice of G ',el('a',{href:'/terms.html',target:'_blank',rel:'noopener',text:'Event Rental Terms & Conditions'}),'. An archived copy was not found for this booking; email simone.cole2@gmail.com if you need one.'));
   const holder=el('div',{hidden:true});
   const frame=(title,html)=>html&&el('iframe',{class:'mb-contract-frame',title,sandbox:'',srcdoc:html,loading:'lazy'});
   const toggle=el('button',{type:'button',class:'co-button-outline','aria-expanded':'false',text:'View my accepted contract',onclick:()=>{
@@ -204,7 +204,7 @@ async function showBookings(session){
   }catch(error){
     if(error.status===401){pendingAuthMessage='Your sign-in has expired. Please sign in again.';await supabase.auth.signOut().catch(()=>{});handleSession(null);return;}
     $('mb-content').hidden=false;$('mb-bookings').textContent='';$('mb-empty').hidden=true;
-    $('mb-error').textContent=`${error.message} Please refresh, or email order@asliceofg.com.`;$('mb-error').hidden=false;
+    $('mb-error').textContent=`${error.message} Please refresh, or email simone.cole2@gmail.com.`;$('mb-error').hidden=false;
   }finally{$('mb-loading').hidden=true;}
 }
 
