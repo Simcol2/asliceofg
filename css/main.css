@@ -19,6 +19,7 @@
   --coral-light:  #EC8870;
   --cream:        #FAF5EE;
   --warm-white:   #FFFCF5;
+  --xmas-bar-h:   44px;
 }
 
 html { scroll-behavior: smooth; }
@@ -32,8 +33,49 @@ body {
 
 /* ── Navigation ─────────────────────────────────────────── */
 
+/* ── Christmas Banner ────────────────────────────────────── */
+
+.xmas-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 110;
+  height: var(--xmas-bar-h);
+  background: var(--forest-deep);
+  border-bottom: 1px solid rgba(201,169,110,0.25);
+  display: flex; align-items: center; justify-content: center; gap: 18px;
+  padding: 0 20px;
+}
+
+.xmas-bar-text {
+  font-family: 'Permanent Marker', cursive;
+  font-size: 15px; color: var(--gold);
+  display: flex; align-items: center; gap: 8px;
+  flex-wrap: wrap; justify-content: center; line-height: 1.2;
+}
+
+.xmas-deco { color: var(--gold-light); opacity: 0.6; font-size: 11px; }
+
+.xmas-sep { color: rgba(201,169,110,0.4); }
+
+.xmas-bar-cta {
+  font-family: 'Jost', sans-serif;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--forest-deep); background: var(--gold);
+  padding: 5px 14px; border-radius: 2px;
+  text-decoration: none; white-space: nowrap; flex-shrink: 0;
+  transition: background 0.2s;
+}
+.xmas-bar-cta:hover { background: var(--gold-light); }
+
+@media (max-width: 600px) {
+  :root { --xmas-bar-h: 58px; }
+  .xmas-sep { display: none; }
+  .xmas-bar-text { font-size: 13px; flex-direction: column; gap: 1px; }
+  .xmas-deco { display: none; }
+  .xmas-bar { gap: 10px; }
+}
+
 nav {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  position: fixed; top: var(--xmas-bar-h); left: 0; right: 0; z-index: 100;
   padding: 16px 48px;
   display: flex; align-items: center; justify-content: space-between;
   background: rgba(4,13,10,0.97);
@@ -164,7 +206,7 @@ footer {
   min-height: 100vh; position: relative;
   display: flex; align-items: center;
   overflow: hidden; background: var(--forest-deep);
-  padding-top: 73px; /* offset for fixed nav so arch centres in visible area */
+  padding-top: calc(73px + var(--xmas-bar-h)); /* nav + xmas banner offset */
 }
 
 .hero-bg {
@@ -429,7 +471,7 @@ footer {
 /* ── Shop Hero ───────────────────────────────────────────── */
 
 .shop-hero {
-  padding-top: 100px;
+  padding-top: calc(100px + var(--xmas-bar-h));
   background: var(--forest-deep);
   position: relative; overflow: hidden;
 }
