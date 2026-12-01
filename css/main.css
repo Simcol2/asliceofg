@@ -35,51 +35,74 @@ body {
 /* ── Christmas Section ───────────────────────────────────── */
 
 .xmas-section {
-  background: var(--forest-mid);
-  padding: 88px clamp(24px, 8vw, 120px) 96px;
+  background: #5C1018;
+  padding: 96px clamp(24px, 8vw, 120px) 104px;
   text-align: center;
   position: relative;
   overflow: hidden;
 }
 
+/* warm radial glow behind text */
 .xmas-section::before {
   content: '';
   position: absolute;
-  top: -80px; left: 50%; transform: translateX(-50%);
-  width: 700px; height: 700px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(201,169,110,0.07) 0%, transparent 65%);
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 600px; height: 600px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(201,169,110,0.1) 0%, transparent 65%);
   pointer-events: none;
+}
+
+/* large ornament — right side */
+.xmas-ornament {
+  position: absolute;
+  right: -40px; top: 50%; transform: translateY(-50%);
+  width: clamp(180px, 22vw, 300px);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* small ornament — left side */
+.xmas-ornament-sm {
+  position: absolute;
+  left: clamp(-20px, -1vw, 10px); top: 10%;
+  width: clamp(80px, 10vw, 130px);
+  opacity: 0.25;
+  pointer-events: none;
+  transform: rotate(-18deg);
 }
 
 .xmas-kicker {
   font-family: 'Jost', sans-serif;
   font-size: 11px; font-weight: 700;
   letter-spacing: 0.24em; text-transform: uppercase;
-  color: rgba(201,169,110,0.5);
+  color: rgba(224,196,138,0.6);
   display: flex; align-items: center; justify-content: center; gap: 10px;
   margin-bottom: 24px;
+  position: relative;
 }
 .xmas-kicker::before, .xmas-kicker::after { content: '❄'; font-size: 10px; }
 
 .xmas-headline {
   font-family: 'Permanent Marker', cursive;
   font-size: clamp(2.6rem, 6.5vw, 5rem);
-  color: var(--gold);
+  color: var(--gold-light);
   line-height: 1.15;
   margin-bottom: 20px;
+  position: relative;
 }
 
 .xmas-headline em {
-  color: var(--gold-light);
+  color: #fff;
   font-style: normal;
 }
 
 .xmas-sub {
   font-family: 'Cormorant Garamond', serif;
   font-size: clamp(1.3rem, 2.8vw, 1.75rem);
-  color: rgba(255,255,255,0.6);
+  color: rgba(255,255,255,0.65);
   font-style: italic;
   margin-bottom: 44px;
+  position: relative;
 }
 
 .xmas-cta {
@@ -87,12 +110,12 @@ body {
   font-family: 'Jost', sans-serif;
   font-size: 13px; font-weight: 700;
   letter-spacing: 0.18em; text-transform: uppercase;
-  color: var(--forest-deep); background: var(--gold);
+  color: #5C1018; background: var(--gold-light);
   padding: 15px 42px; border-radius: 2px;
-  text-decoration: none;
+  text-decoration: none; position: relative;
   transition: background 0.2s, transform 0.2s;
 }
-.xmas-cta:hover { background: var(--gold-light); transform: translateY(-2px); }
+.xmas-cta:hover { background: #fff; transform: translateY(-2px); }
 
 nav {
   position: fixed; top: 0; left: 0; right: 0; z-index: 100;
