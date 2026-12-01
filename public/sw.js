@@ -1,4 +1,4 @@
-const CACHE = 'asliceofg-v2';
+const CACHE = 'asliceofg-v3';
 const STATIC = [
   '/',
   '/index.html',
