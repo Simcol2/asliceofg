@@ -730,7 +730,22 @@
       </div>
     </div>
 
-    <!-- 5. Birthday Claims -->
+    <!-- 5. Review Claims -->
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <span class="card-icon">⭐</span>
+        <h2>Review Claims <span id="review-badge" style="display:none;background:#C9A96E;color:#040d0a;font-size:0.7rem;font-weight:700;padding:2px 8px;border-radius:10px;margin-left:8px;vertical-align:middle;"></span></h2>
+      </div>
+      <div class="admin-card-body">
+        <div class="info-box" style="margin-bottom:1rem;">
+          Members submit a claim after leaving a Google review. Verify on Google, then approve to award 250 points.
+          <a href="https://www.google.com/maps/search/a+slice+of+g" target="_blank" rel="noopener" style="color:var(--gold);margin-left:6px;">Check Google Reviews →</a>
+        </div>
+        <div id="review-claims-list"><p style="color:rgba(250,245,238,.5);font-style:italic;">Loading…</p></div>
+      </div>
+    </div>
+
+    <!-- 6. Birthday Claims -->
     <div class="admin-card">
       <div class="admin-card-header">
         <span class="card-icon">🎂</span>
@@ -840,6 +855,70 @@
     }
     showScreen('dash');
     document.getElementById('admin-email-display').textContent = session.user.email;
+    loadReviewClaims();
+  }
+
+  // ── Review claims ──
+  async function loadReviewClaims() {
+    const listEl = document.getElementById('review-claims-list');
+    const { data: claims, error } = await sb
+      .from('loyalty_review_claims')
+      .select('id, status, note, created_at, member_id, loyalty_members(name, email)')
+      .eq('status', 'pending')
+      .order('created_at');
+
+    if (error) { listEl.innerHTML = '<p style="color:#e07070;">Could not load claims.</p>'; return; }
+
+    const badge = document.getElementById('review-badge');
+    if (claims && claims.length > 0) {
+      badge.textContent = claims.length + ' pending';
+      badge.style.display = 'inline';
+    } else {
+      badge.style.display = 'none';
+    }
+
+    if (!claims || claims.length === 0) {
+      listEl.innerHTML = '<p style="color:rgba(250,245,238,.5);font-style:italic;">No pending review claims.</p>';
+      return;
+    }
+
+    listEl.innerHTML = claims.map(c => {
+      const member = c.loyalty_members || {};
+      return `<div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:14px 0;border-bottom:1px solid rgba(250,245,238,.08);flex-wrap:wrap;">
+        <div>
+          <div style="font-weight:600;color:rgba(250,245,238,.9);">${member.name || '—'}</div>
+          <div style="font-size:0.85rem;color:rgba(250,245,238,.5);">${member.email || '—'} &nbsp;·&nbsp; Submitted ${new Date(c.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div>
+          ${c.note ? `<div style="font-size:0.85rem;font-style:italic;color:rgba(250,245,238,.5);margin-top:4px;">"${c.note}"</div>` : ''}
+        </div>
+        <div style="display:flex;gap:0.5rem;">
+          <button class="btn btn-sm" style="background:var(--gold);color:#040d0a;font-weight:700;" onclick="approveReview('${c.id}','${c.member_id}',this)">Approve +250 pts</button>
+          <button class="btn btn-sm btn-secondary" onclick="rejectReview('${c.id}',this)">Reject</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  async function approveReview(claimId, memberId, btn) {
+    btn.disabled = true; btn.textContent = 'Approving…';
+    // Award points
+    const { error: ptErr } = await sb.rpc('award_points', {
+      p_member_id: memberId, p_type: 'earn_review', p_points: 250,
+      p_desc: 'Google review bonus — approved by admin'
+    });
+    if (ptErr) { btn.textContent = 'Error'; showToast('Failed to award points: ' + ptErr.message, 'error'); return; }
+    // Update claim status
+    await sb.from('loyalty_review_claims').update({ status: 'approved', reviewed_at: new Date().toISOString() }).eq('id', claimId);
+    btn.closest('div[style*="border-bottom"]').remove();
+    showToast('250 points awarded!', 'success');
+    loadReviewClaims();
+  }
+
+  async function rejectReview(claimId, btn) {
+    btn.disabled = true; btn.textContent = 'Rejecting…';
+    await sb.from('loyalty_review_claims').update({ status: 'rejected', reviewed_at: new Date().toISOString() }).eq('id', claimId);
+    btn.closest('div[style*="border-bottom"]').remove();
+    showToast('Claim rejected.', 'info');
+    loadReviewClaims();
   }
 
   document.getElementById('login-form').addEventListener('submit', async (e) => {

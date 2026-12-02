@@ -676,6 +676,43 @@
       </div>
     </div>
 
+    <!-- Leave a Review -->
+    <div class="dash-section" id="review-section">
+      <div class="dash-section-title"><span class="icon">⭐</span> Leave a Review — Earn 250 pts</div>
+      <!-- State: not yet claimed -->
+      <div id="review-claim-view">
+        <p style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:rgba(250,245,238,.7);margin-bottom:1.2rem;line-height:1.6;">
+          Love what you got? Leave us a Google review and earn <strong style="color:var(--gold-light);">250 points</strong>.<br>
+          Click below to open Google, leave your review, then come back and submit your claim. We'll verify it and add your points within 24 hours.
+        </p>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center;">
+          <a id="btn-go-review" href="https://g.page/r/YOUR_GOOGLE_PLACE_ID/review" target="_blank" rel="noopener"
+            style="display:inline-block;padding:12px 28px;background:var(--gold);color:#040d0a;font-family:'Jost',sans-serif;font-size:0.7rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;text-decoration:none;transition:background 0.2s;">
+            Leave a Google Review →
+          </a>
+          <button id="btn-submit-review-claim" class="btn-outline" style="opacity:0.5;cursor:not-allowed;" disabled>
+            I Left a Review — Claim 250 pts
+          </button>
+        </div>
+        <p id="review-unlock-hint" style="font-family:'Cormorant Garamond',serif;font-size:0.85rem;font-style:italic;color:rgba(250,245,238,.4);margin-top:0.75rem;">
+          The claim button unlocks after you click "Leave a Google Review."
+        </p>
+        <p id="review-status-msg" style="font-family:'Cormorant Garamond',serif;font-size:1rem;margin-top:0.75rem;min-height:1.2rem;"></p>
+      </div>
+      <!-- State: pending approval -->
+      <div id="review-pending-view" style="display:none;">
+        <p style="font-family:'Cormorant Garamond',serif;font-size:1.05rem;color:rgba(250,245,238,.75);line-height:1.6;">
+          Your review claim is <strong style="color:var(--gold-light);">pending approval.</strong> We'll verify it on Google and add your 250 points within 24 hours. Thanks!
+        </p>
+      </div>
+      <!-- State: already earned -->
+      <div id="review-done-view" style="display:none;">
+        <p style="font-family:'Cormorant Garamond',serif;font-size:1.05rem;color:rgba(250,245,238,.75);line-height:1.6;">
+          ✓ You've earned your review bonus. Thank you for the love!
+        </p>
+      </div>
+    </div>
+
     <!-- Transaction History -->
     <div class="dash-section">
       <div class="dash-section-title"><span class="icon">📋</span> Transaction History</div>
@@ -919,6 +956,7 @@
     // Store member for event handlers
     window._member = member;
     window._balance = balance;
+    initReviewSection();
 
     // Show dashboard
     document.getElementById('dashboard-wrap').style.display = 'block';
@@ -1030,6 +1068,71 @@
     const link = document.getElementById('referral-link-box').textContent;
     copyText(link, 'Referral link');
   });
+
+  // ── Review claim (called after member data loads) ──
+  async function initReviewSection() {
+    // Check if already earned review points
+    const { data: txns } = await sb
+      .from('loyalty_transactions')
+      .select('id')
+      .eq('member_id', window._member.id)
+      .eq('type', 'earn_review')
+      .limit(1);
+
+    if (txns && txns.length > 0) {
+      document.getElementById('review-claim-view').style.display = 'none';
+      document.getElementById('review-done-view').style.display = 'block';
+      return;
+    }
+
+    // Check if claim already submitted
+    const { data: claim } = await sb
+      .from('loyalty_review_claims')
+      .select('id,status')
+      .eq('member_id', window._member.id)
+      .maybeSingle();
+
+    if (claim) {
+      document.getElementById('review-claim-view').style.display = 'none';
+      document.getElementById('review-pending-view').style.display = 'block';
+      return;
+    }
+
+    // Unlock claim button after clicking the review link
+    document.getElementById('btn-go-review').addEventListener('click', function () {
+      setTimeout(function () {
+        const btn = document.getElementById('btn-submit-review-claim');
+        btn.disabled = false;
+        btn.style.opacity = '1';
+        btn.style.cursor = 'pointer';
+        document.getElementById('review-unlock-hint').style.display = 'none';
+      }, 2000);
+    });
+
+    document.getElementById('btn-submit-review-claim').addEventListener('click', async function () {
+      this.disabled = true;
+      this.textContent = 'Submitting…';
+      const statusEl = document.getElementById('review-status-msg');
+
+      const { data, error } = await sb.rpc('submit_review_claim');
+      if (error || (data && data.startsWith('error:'))) {
+        const code = data ? data.replace('error:', '') : 'unknown';
+        const msgs = {
+          already_submitted: 'Your claim is already submitted — we'll review it soon.',
+          already_awarded:   'You've already earned your review bonus!',
+        };
+        statusEl.textContent = msgs[code] || 'Something went wrong. Try again.';
+        statusEl.style.color = '#e07070';
+        this.disabled = false;
+        this.textContent = 'I Left a Review — Claim 250 pts';
+        return;
+      }
+
+      document.getElementById('review-claim-view').style.display = 'none';
+      document.getElementById('review-pending-view').style.display = 'block';
+      showToast("Claim submitted! We'll verify and add your points within 24 hours.", 'success', 7000);
+    });
+  }
 
   // ── Sign out ──
   document.getElementById('btn-signout').addEventListener('click', async function () {
