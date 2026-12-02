@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>The G List | A Slice of G</title>
+  <meta name="description" content="Join The G List — A Slice of G's loyalty program. Earn points on every order, unlock rewards, and get exclusive perks just for being part of the family."/>
+  <meta property="og:title" content="The G List | A Slice of G"/>
+  <meta property="og:description" content="Earn points on every order. Unlock rewards that actually feel like rewards."/>
+  <meta property="og:image" content="https://www.asliceofg.com/public/images/rumcake.png"/>
+  <meta property="og:url" content="https://www.asliceofg.com/loyalty.html"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="A Slice of G"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <link rel="canonical" href="https://www.asliceofg.com/loyalty.html"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@300;400;500;600;700&family=Permanent+Marker&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/main.css?v=25"/>
+  <link rel="icon" href="/public/images/logo.png" type="image/png"/>
+  <link rel="apple-touch-icon" href="/public/images/icon-192.png"/>
+  <link rel="manifest" href="/manifest.json"/>
+  <meta name="theme-color" content="#040D0A"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="A Slice of G"/>
+
+  <style>
+    :root {
+      --forest-deep: #040d0a;
+      --gold: #C9A96E;
+      --gold-light: #E0C48A;
+      --cream: #FAF5EE;
+    }
+
+    /* ── Hero ── */
+    .loyalty-hero {
+      background: var(--forest-deep);
+      padding: 140px 40px 100px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .loyalty-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 50% 40%, rgba(201,169,110,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .loyalty-hero-eyebrow {
+      font-family: 'Jost', sans-serif;
+      font-size: 9px; font-weight: 700;
+      letter-spacing: 0.35em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 22px; display: block;
+    }
+    .loyalty-hero h1 {
+      font-family: 'Permanent Marker', cursive;
+      font-size: clamp(52px, 9vw, 96px);
+      color: var(--gold);
+      line-height: 1; margin: 0 0 24px;
+    }
+    .loyalty-hero-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(18px, 2.5vw, 24px);
+      color: rgba(255,255,255,0.6);
+      max-width: 520px; margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    /* ── Christmas Promo Banner ── */
+    .promo-banner {
+      background: #5C1018;
+      padding: 18px 40px;
+      text-align: center;
+      display: none;
+    }
+    .promo-banner.visible { display: block; }
+    .promo-banner p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(15px, 2vw, 18px);
+      color: rgba(255,255,255,0.9);
+      margin: 0; line-height: 1.5;
+    }
+    .promo-banner strong {
+      color: #fff; font-weight: 700;
+    }
+    .promo-banner .promo-tag {
+      display: inline-block;
+      font-family: 'Jost', sans-serif;
+      font-size: 9px; font-weight: 700;
+      letter-spacing: 0.25em; text-transform: uppercase;
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 6px;
+    }
+
+    /* ── Section shared ── */
+    .loyalty-section {
+      background: var(--forest-deep);
+      padding: 96px 40px;
+    }
+    .loyalty-section + .loyalty-section {
+      border-top: 1px solid rgba(201,169,110,0.1);
+    }
+    .loyalty-section-inner {
+      max-width: 900px; margin: 0 auto;
+    }
+    .loyalty-eyebrow {
+      font-family: 'Jost', sans-serif;
+      font-size: 9px; font-weight: 700;
+      letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 16px; display: block;
+    }
+    .loyalty-section h2 {
+      font-family: 'Cormorant SC', serif;
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 300; color: rgba(255,255,255,0.92);
+      margin: 0 0 14px; line-height: 1.1;
+    }
+    .loyalty-section h2 em {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic; color: var(--gold);
+    }
+    .loyalty-section-desc {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px; color: rgba(255,255,255,0.45);
+      margin-bottom: 48px; line-height: 1.6;
+      max-width: 600px;
+    }
+
+    /* ── Earn Table ── */
+    .earn-table {
+      width: 100%; border-collapse: collapse;
+    }
+    .earn-table th {
+      font-family: 'Jost', sans-serif;
+      font-size: 9px; font-weight: 700;
+      letter-spacing: 0.25em; text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+      padding: 0 0 14px; text-align: left;
+      border-bottom: 1px solid rgba(201,169,110,0.15);
+    }
+    .earn-table th:last-child { text-align: right; }
+    .earn-table td {
+      padding: 18px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px; color: rgba(255,255,255,0.75);
+      line-height: 1.4;
+    }
+    .earn-table td:last-child {
+      text-align: right;
+      font-family: 'Jost', sans-serif;
+      font-size: 13px; font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+    .earn-table tr:last-child td { border-bottom: none; }
+    .earn-table td .earn-note {
+      display: block;
+      font-size: 13px; color: rgba(255,255,255,0.3);
+      font-style: italic; margin-top: 2px;
+    }
+
+    /* ── Redeem Section ── */
+    .redeem-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-bottom: 36px;
+    }
+    .redeem-card {
+      border: 1px solid rgba(201,169,110,0.2);
+      padding: 28px 24px;
+      position: relative;
+    }
+    .redeem-card-pts {
+      font-family: 'Permanent Marker', cursive;
+      font-size: 36px; color: var(--gold);
+      line-height: 1; margin-bottom: 8px;
+    }
+    .redeem-card-eq {
+      font-family: 'Cormorant SC', serif;
+      font-size: 15px; font-weight: 500;
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 0.08em;
+    }
+    .redeem-card-off {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px; color: rgba(255,255,255,0.85);
+      margin-top: 4px;
+    }
+    .redeem-note {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 16px; color: rgba(255,255,255,0.4);
+      font-style: italic; line-height: 1.6;
+    }
+
+    /* ── Tiers ── */
+    .tier-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+    }
+    .tier-card {
+      border: 1px solid rgba(201,169,110,0.15);
+      padding: 32px 28px;
+      position: relative;
+      transition: border-color 0.2s;
+    }
+    .tier-card:hover { border-color: rgba(201,169,110,0.4); }
+    .tier-card.tier-gold {
+      border-color: rgba(201,169,110,0.5);
+      background: rgba(201,169,110,0.04);
+    }
+    .tier-badge {
+      font-family: 'Jost', sans-serif;
+      font-size: 8px; font-weight: 700;
+      letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 14px; display: block;
+    }
+    .tier-name {
+      font-family: 'Cormorant SC', serif;
+      font-size: 26px; font-weight: 500;
+      color: rgba(255,255,255,0.9); margin-bottom: 6px;
+    }
+    .tier-range {
+      font-family: 'Jost', sans-serif;
+      font-size: 11px; color: rgba(255,255,255,0.3);
+      letter-spacing: 0.1em; margin-bottom: 20px;
+    }
+    .tier-divider {
+      width: 32px; height: 1px;
+      background: rgba(201,169,110,0.3); margin-bottom: 20px;
+    }
+    .tier-perk {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 17px; color: rgba(255,255,255,0.65);
+      line-height: 1.6;
+    }
+
+    /* ── Birthday ── */
+    .birthday-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px; align-items: center;
+    }
+    .birthday-perks {
+      list-style: none; padding: 0; margin: 0;
+    }
+    .birthday-perks li {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px; color: rgba(255,255,255,0.7);
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      display: flex; align-items: flex-start; gap: 14px;
+      line-height: 1.5;
+    }
+    .birthday-perks li:last-child { border-bottom: none; }
+    .birthday-perks .perk-icon {
+      color: var(--gold); font-size: 14px;
+      flex-shrink: 0; margin-top: 3px;
+    }
+    .birthday-visual {
+      text-align: center;
+    }
+    .birthday-big {
+      font-family: 'Permanent Marker', cursive;
+      font-size: clamp(64px, 10vw, 100px);
+      color: rgba(201,169,110,0.15);
+      line-height: 1; display: block;
+    }
+    .birthday-label {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 20px; color: rgba(201,169,110,0.5);
+      margin-top: -10px;
+    }
+
+    /* ── Already Logged In ── */
+    .loyalty-already-in {
+      text-align: center; padding: 80px 40px;
+      background: var(--forest-deep);
+    }
+    .loyalty-already-in h2 {
+      font-family: 'Cormorant SC', serif;
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 300; color: rgba(255,255,255,0.9);
+      margin-bottom: 16px;
+    }
+    .loyalty-already-in p {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic; font-size: 20px;
+      color: rgba(255,255,255,0.45); margin-bottom: 32px;
+    }
+    .loyalty-already-in a {
+      display: inline-block;
+      padding: 15px 36px;
+      background: var(--gold); color: var(--forest-deep);
+      font-family: 'Jost', sans-serif;
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 0.22em; text-transform: uppercase;
+      text-decoration: none; transition: background 0.2s;
+    }
+    .loyalty-already-in a:hover { background: var(--gold-light); }
+
+    /* ── Form Section ── */
+    .loyalty-form-section {
+      background: var(--forest-deep);
+      padding: 96px 40px;
+      border-top: 1px solid rgba(201,169,110,0.1);
+    }
+    .loyalty-form-inner {
+      max-width: 500px; margin: 0 auto;
+    }
+    .loyalty-form-section h2 {
+      font-family: 'Cormorant SC', serif;
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 300; color: rgba(255,255,255,0.9);
+      margin-bottom: 8px; line-height: 1.1;
+    }
+    .loyalty-form-section h2 em {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic; color: var(--gold);
+    }
+    .loyalty-form-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 17px; color: rgba(255,255,255,0.4);
+      margin-bottom: 36px; line-height: 1.6;
+    }
+
+    /* Tabs */
+    .form-tabs {
+      display: flex; gap: 0;
+      border-bottom: 1px solid rgba(201,169,110,0.15);
+      margin-bottom: 32px;
+    }
+    .form-tab {
+      font-family: 'Jost', sans-serif;
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 0.22em; text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+      background: none; border: none;
+      padding: 12px 24px 12px 0;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .form-tab.active {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+    }
+    .form-tab:hover:not(.active) { color: rgba(255,255,255,0.6); }
+
+    .form-panel { display: none; }
+    .form-panel.active { display: block; }
+
+    /* Form fields */
+    .lform-group { margin-bottom: 18px; }
+    .lform-group label {
+      display: block;
+      font-family: 'Jost', sans-serif;
+      font-size: 9px; font-weight: 700;
+      letter-spacing: 0.22em; text-transform: uppercase;
+      color: rgba(255,255,255,0.3); margin-bottom: 8px;
+    }
+    .lform-group input {
+      width: 100%; padding: 13px 16px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(201,169,110,0.18);
+      font-family: 'Jost', sans-serif;
+      font-size: 14px; color: rgba(255,255,255,0.9);
+      transition: border-color 0.2s;
+      box-sizing: border-box;
+    }
+    .lform-group input::placeholder { color: rgba(255,255,255,0.2); }
+    .lform-group input:focus {
+      outline: none; border-color: var(--gold);
+    }
+    .lform-group .field-hint {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 13px; color: rgba(255,255,255,0.25);
+      font-style: italic; margin-top: 5px;
+    }
+
+    .btn-loyalty-submit {
+      width: 100%; padding: 17px;
+      background: var(--gold); color: var(--forest-deep);
+      font-family: 'Jost', sans-serif;
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 0.22em; text-transform: uppercase;
+      border: none; cursor: pointer; margin-top: 8px;
+      transition: background 0.2s;
+    }
+    .btn-loyalty-submit:hover { background: var(--gold-light); }
+    .btn-loyalty-submit:disabled {
+      background: rgba(201,169,110,0.3); cursor: not-allowed;
+    }
+
+    .form-status {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 16px; text-align: center;
+      margin-top: 14px; min-height: 24px; line-height: 1.5;
+    }
+    .form-status.error { color: #e07070; }
+    .form-status.success { color: var(--gold); }
+
+    .forgot-link {
+      display: block; text-align: right; margin-top: 10px;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic; font-size: 15px;
+      color: rgba(255,255,255,0.3); text-decoration: none;
+      transition: color 0.2s;
+    }
+    .forgot-link:hover { color: rgba(255,255,255,0.6); }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .loyalty-hero { padding: 120px 24px 80px; }
+      .loyalty-section { padding: 72px 24px; }
+      .loyalty-form-section { padding: 72px 24px; }
+      .birthday-inner { grid-template-columns: 1fr; gap: 36px; }
+      .birthday-visual { display: none; }
+      .earn-table { font-size: 15px; }
+      .earn-table td { padding: 14px 0; }
+      .redeem-cards { grid-template-columns: 1fr 1fr; }
+      .tier-cards { grid-template-columns: 1fr; }
+      .loyalty-already-in { padding: 60px 24px; }
+    }
+    @media (max-width: 480px) {
+      .redeem-cards { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="page-loyalty">
+
+  <nav>
+    <a href="index.html" class="nav-logo">A Slice of G</a>
+    <ul class="nav-links">
+      <li><a href="shop.html">Desserts</a></li>
+      <li><a href="catering.html">Catering</a></li>
+      <li><a href="events.html">Events</a></li>
+      <li><a href="gifting.html">Gifting</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="loyalty.html" class="active">G List</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <div class="nav-right">
+      <a href="shop.html" class="nav-cta">Desserts</a>
+    </div>
+    <button class="nav-hamburger" id="nav-hamburger" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <div class="nav-mobile-menu" id="nav-mobile-menu" role="dialog" aria-modal="true" aria-label="Navigation menu">
+    <button class="nav-mobile-close" id="nav-mobile-close" aria-label="Close menu"><span aria-hidden="true">&times;</span></button>
+    <a href="shop.html">Desserts</a>
+    <a href="catering.html">Catering</a>
+    <a href="events.html">Events</a>
+    <a href="gifting.html">Gifting</a>
+    <a href="about.html">About</a>
+    <a href="loyalty.html" class="active">G List</a>
+    <a href="contact.html">Contact</a>
+  </div>
+
+  <!-- Christmas Promo Banner -->
+  <div class="promo-banner" id="promo-banner">
+    <span class="promo-tag">Limited Time</span>
+    <p><strong>Sign up by December 15 and get 500 bonus points</strong> — that's $5 toward your first reward.</p>
+  </div>
+
+  <!-- Hero -->
+  <section class="loyalty-hero">
+    <span class="loyalty-hero-eyebrow">Loyalty Program</span>
+    <h1>The G List</h1>
+    <p class="loyalty-hero-sub">Earn points on every order. Unlock rewards that actually feel like rewards.</p>
+  </section>
+
+  <!-- How to Earn -->
+  <section class="loyalty-section">
+    <div class="loyalty-section-inner">
+      <span class="loyalty-eyebrow">Collecting Points</span>
+      <h2>How to <em>Earn</em></h2>
+      <p class="loyalty-section-desc">Every order counts. So does showing up — there are points just for being here.</p>
+
+      <table class="earn-table">
+        <thead>
+          <tr>
+            <th>Action</th>
+            <th>Points</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Every $1 spent</td>
+            <td>10 pts</td>
+          </tr>
+          <tr>
+            <td>
+              Sign up
+              <span class="earn-note" id="signup-note"></span>
+            </td>
+            <td id="signup-pts">100 pts</td>
+          </tr>
+          <tr>
+            <td>Enter your birthday</td>
+            <td>100 pts</td>
+          </tr>
+          <tr>
+            <td>Leave a review</td>
+            <td>250 pts</td>
+          </tr>
+          <tr>
+            <td>Refer a friend (when they order)</td>
+            <td>300 pts</td>
+          </tr>
+          <tr>
+            <td>Join via a friend's referral</td>
+            <td>100 pts</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Redeem -->
+  <section class="loyalty-section">
+    <div class="loyalty-section-inner">
+      <span class="loyalty-eyebrow">Spending Points</span>
+      <h2>How to <em>Redeem</em></h2>
+      <p class="loyalty-section-desc">Points redeem in multiples of 500. Standard members start at 1,000 points. Christmas members can redeem from 500.</p>
+
+      <div class="redeem-cards">
+        <div class="redeem-card">
+          <div class="redeem-card-pts">500</div>
+          <div class="redeem-card-eq">points =</div>
+          <div class="redeem-card-off">$5 off</div>
+        </div>
+        <div class="redeem-card">
+          <div class="redeem-card-pts">1,000</div>
+          <div class="redeem-card-eq">points =</div>
+          <div class="redeem-card-off">$10 off</div>
+        </div>
+        <div class="redeem-card">
+          <div class="redeem-card-pts">1,500</div>
+          <div class="redeem-card-eq">points =</div>
+          <div class="redeem-card-off">$15 off</div>
+        </div>
+        <div class="redeem-card">
+          <div class="redeem-card-pts">2,000</div>
+          <div class="redeem-card-eq">points =</div>
+          <div class="redeem-card-off">$20 off</div>
+        </div>
+      </div>
+
+      <p class="redeem-note" id="redeem-note">Standard members: minimum redemption is 1,000 points. Points redeem in multiples of 500 above that.</p>
+    </div>
+  </section>
+
+  <!-- Tiers -->
+  <section class="loyalty-section">
+    <div class="loyalty-section-inner">
+      <span class="loyalty-eyebrow">Membership Levels</span>
+      <h2>Your <em>Tier</em></h2>
+      <p class="loyalty-section-desc">Lifetime points determine your tier. Keep ordering, keep climbing.</p>
+
+      <div class="tier-cards">
+        <div class="tier-card">
+          <span class="tier-badge">Tier 1</span>
+          <div class="tier-name">Member</div>
+          <div class="tier-range">0 – 999 lifetime pts</div>
+          <div class="tier-divider"></div>
+          <div class="tier-perk">Standard point earning on every purchase. Full access to rewards and referrals.</div>
+        </div>
+        <div class="tier-card">
+          <span class="tier-badge">Tier 2</span>
+          <div class="tier-name">Rum Cake Insider</div>
+          <div class="tier-range">1,000 – 4,999 lifetime pts</div>
+          <div class="tier-divider"></div>
+          <div class="tier-perk">1.25× points on every purchase. You're a regular — we see you.</div>
+        </div>
+        <div class="tier-card tier-gold">
+          <span class="tier-badge">Tier 3 · Top Level</span>
+          <div class="tier-name">Gold</div>
+          <div class="tier-range">5,000+ lifetime pts</div>
+          <div class="tier-divider"></div>
+          <div class="tier-perk">1.5× points on every purchase. Double birthday bonus. This is the inner circle.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Birthday Reward -->
+  <section class="loyalty-section">
+    <div class="loyalty-section-inner">
+      <span class="loyalty-eyebrow">Birthday Perks</span>
+      <h2>Your <em>Birthday</em></h2>
+
+      <div class="birthday-inner">
+        <div>
+          <ul class="birthday-perks">
+            <li>
+              <span class="perk-icon">◆</span>
+              <span>Add your birthday to your profile and earn <strong style="color:var(--gold)">100 points</strong> immediately.</span>
+            </li>
+            <li>
+              <span class="perk-icon">◆</span>
+              <span>On your birthday, receive a free <strong style="color:var(--gold)">Snack Pack</strong> — gift claim delivered automatically by email.</span>
+            </li>
+            <li>
+              <span class="perk-icon">◆</span>
+              <span>Gold members earn <strong style="color:var(--gold)">double birthday points</strong>. Twice the celebration, same great cake.</span>
+            </li>
+          </ul>
+        </div>
+        <div class="birthday-visual">
+          <span class="birthday-big">HBD</span>
+          <div class="birthday-label">it's on us.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Already logged in state (hidden by default, shown via JS) -->
+  <div class="loyalty-already-in" id="already-in-section" style="display:none; border-top: 1px solid rgba(201,169,110,0.1);">
+    <h2>You're already a member.</h2>
+    <p>Welcome back to The G List.</p>
+    <a href="loyalty-dashboard.html">Go to My Dashboard</a>
+  </div>
+
+  <!-- Form Section (shown when not logged in) -->
+  <section class="loyalty-form-section" id="auth-form-section">
+    <div class="loyalty-form-inner">
+      <span class="loyalty-eyebrow">Join The G List</span>
+      <h2>Sign up or <em>Log in</em></h2>
+      <p class="loyalty-form-sub">New members get 100 points just for joining. <span id="form-promo-note"></span></p>
+
+      <div class="form-tabs">
+        <button class="form-tab active" id="tab-signup" type="button">Sign Up</button>
+        <button class="form-tab" id="tab-login" type="button">Log In</button>
+      </div>
+
+      <!-- Sign Up Panel -->
+      <div class="form-panel active" id="panel-signup">
+        <form id="signup-form" novalidate>
+          <div class="lform-group">
+            <label for="su-name">Name *</label>
+            <input type="text" id="su-name" name="name" required placeholder="Your name"/>
+          </div>
+          <div class="lform-group">
+            <label for="su-email">Email *</label>
+            <input type="email" id="su-email" name="email" required placeholder="your@email.com"/>
+          </div>
+          <div class="lform-group">
+            <label for="su-password">Password *</label>
+            <input type="password" id="su-password" name="password" required minlength="8" placeholder="Minimum 8 characters"/>
+          </div>
+          <div class="lform-group">
+            <label for="su-phone">Phone <span style="color:rgba(255,255,255,0.2);font-size:8px;letter-spacing:0.1em"> OPTIONAL</span></label>
+            <input type="tel" id="su-phone" name="phone" placeholder="+1 (416) 000-0000"/>
+          </div>
+          <div class="lform-group">
+            <label for="su-ref">Friend's Referral Code <span style="color:rgba(255,255,255,0.2);font-size:8px;letter-spacing:0.1em"> OPTIONAL</span></label>
+            <input type="text" id="su-ref" name="ref_code" placeholder="Enter a referral code"/>
+            <span class="field-hint">Earn 100 bonus points when you join via a referral.</span>
+          </div>
+          <button type="submit" class="btn-loyalty-submit" id="signup-btn">Join The G List</button>
+          <p class="form-status" id="signup-status"></p>
+        </form>
+      </div>
+
+      <!-- Log In Panel -->
+      <div class="form-panel" id="panel-login">
+        <form id="login-form" novalidate>
+          <div class="lform-group">
+            <label for="li-email">Email *</label>
+            <input type="email" id="li-email" name="email" required placeholder="your@email.com"/>
+          </div>
+          <div class="lform-group">
+            <label for="li-password">Password *</label>
+            <input type="password" id="li-password" name="password" required placeholder="Your password"/>
+          </div>
+          <button type="submit" class="btn-loyalty-submit" id="login-btn">Sign In</button>
+          <a href="#" class="forgot-link">Forgot password?</a>
+          <p class="form-status" id="login-status"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-logo">A Slice of G</div>
+    <div class="footer-center">
+      <div class="footer-slogan">Not all rum cakes wear black.</div>
+      <div class="footer-tag">Small Batch · WHAT SWEET YUH</div>
+      <div class="footer-tagline">Every cake is her. Every slice is for you.<br>Made with rum and love.</div>
+    </div>
+    <div class="footer-right">
+      <a href="mailto:simone.cole2@gmail.com">simone.cole2@gmail.com</a><br>
+      asliceofg.com
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/js/nav.js?v=2"></script>
+  <script>
+    // ── Supabase client ──────────────────────────────────────────────
+    const { createClient } = supabase;
+    const sb = createClient(
+      'https://rsexseihtkaqoxccrylk.supabase.co',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJzZXhzZWlodGthcW94Y2NyeWxrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3MDM5ODksImV4cCI6MjEwMzI3OTk4OX0.3DWloZJAzylJGJ7wifQA1_GXK39UKEvwXqGqd3Ep8Zk'
+    );
+
+    // ── Christmas promo: show banner if today ≤ Dec 15 2026 ─────────
+    const promoDeadline = new Date('2026-12-15T23:59:59');
+    const isPromo = new Date() <= promoDeadline;
+
+    if (isPromo) {
+      document.getElementById('promo-banner').classList.add('visible');
+      document.getElementById('signup-pts').textContent = '500 pts';
+      document.getElementById('signup-note').textContent = '(Christmas promo — normally 100 pts)';
+      document.getElementById('form-promo-note').textContent = 'Sign up before December 15 and get 500 bonus points instead of 100.';
+      document.getElementById('redeem-note').textContent = 'Christmas members: redeem starting at 500 points ($5 off). Points redeem in multiples of 500.';
+    }
+
+    // ── Pre-fill referral code from ?ref= URL param ──────────────────
+    const urlParams = new URLSearchParams(window.location.search);
+    const refParam = urlParams.get('ref');
+    if (refParam) {
+      const refInput = document.getElementById('su-ref');
+      if (refInput) refInput.value = refParam;
+    }
+
+    // ── Check session — show/hide form vs. already-in state ──────────
+    let pendingSignupData = null;
+
+    async function checkSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) {
+        document.getElementById('auth-form-section').style.display = 'none';
+        document.getElementById('already-in-section').style.display = 'block';
+      }
+    }
+    checkSession();
+
+    // ── Auth state listener — fires after signUp email confirm ───────
+    sb.auth.onAuthStateChange(async (event, session) => {
+      if ((event === 'SIGNED_IN' || event === 'USER_UPDATED') && session && pendingSignupData) {
+        const { name, phone, refCode } = pendingSignupData;
+        pendingSignupData = null;
+        try {
+          await sb.rpc('complete_loyalty_signup', {
+            p_name: name,
+            p_phone: phone || null,
+            p_ref_code: refCode || null
+          });
+        } catch (err) {
+          console.warn('complete_loyalty_signup RPC error (non-fatal):', err);
+        }
+        window.location.href = 'loyalty-dashboard.html';
+      }
+    });
+
+    // ── Tab switching ────────────────────────────────────────────────
+    document.getElementById('tab-signup').addEventListener('click', () => {
+      document.getElementById('tab-signup').classList.add('active');
+      document.getElementById('tab-login').classList.remove('active');
+      document.getElementById('panel-signup').classList.add('active');
+      document.getElementById('panel-login').classList.remove('active');
+    });
+    document.getElementById('tab-login').addEventListener('click', () => {
+      document.getElementById('tab-login').classList.add('active');
+      document.getElementById('tab-signup').classList.remove('active');
+      document.getElementById('panel-login').classList.add('active');
+      document.getElementById('panel-signup').classList.remove('active');
+    });
+
+    // ── Sign Up ──────────────────────────────────────────────────────
+    document.getElementById('signup-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn    = document.getElementById('signup-btn');
+      const status = document.getElementById('signup-status');
+
+      const name    = document.getElementById('su-name').value.trim();
+      const email   = document.getElementById('su-email').value.trim();
+      const password = document.getElementById('su-password').value;
+      const phone   = document.getElementById('su-phone').value.trim();
+      const refCode = document.getElementById('su-ref').value.trim();
+
+      if (!name || !email || !password) {
+        status.className = 'form-status error';
+        status.textContent = 'Please fill in all required fields.';
+        return;
+      }
+      if (password.length < 8) {
+        status.className = 'form-status error';
+        status.textContent = 'Password must be at least 8 characters.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Joining…';
+      status.textContent = '';
+      status.className = 'form-status';
+
+      pendingSignupData = { name, phone, refCode };
+
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password,
+        options: { data: { name } }
+      });
+
+      if (error) {
+        pendingSignupData = null;
+        btn.disabled = false;
+        btn.textContent = 'Join The G List';
+        status.className = 'form-status error';
+        status.textContent = error.message || 'Something went wrong. Please try again.';
+        return;
+      }
+
+      // If session is immediately available (email confirm disabled), trigger RPC directly
+      if (data.session) {
+        const { name: n, phone: ph, refCode: rc } = pendingSignupData || { name, phone, refCode };
+        pendingSignupData = null;
+        try {
+          await sb.rpc('complete_loyalty_signup', {
+            p_name: n,
+            p_phone: ph || null,
+            p_ref_code: rc || null
+          });
+        } catch (err) {
+          console.warn('complete_loyalty_signup RPC error (non-fatal):', err);
+        }
+        window.location.href = 'loyalty-dashboard.html';
+      } else {
+        // Email confirmation required
+        btn.disabled = false;
+        btn.textContent = 'Join The G List';
+        status.className = 'form-status success';
+        status.textContent = 'Almost there — check your email to confirm your account, then come back to log in.';
+      }
+    });
+
+    // ── Log In ───────────────────────────────────────────────────────
+    document.getElementById('login-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn    = document.getElementById('login-btn');
+      const status = document.getElementById('login-status');
+
+      const email    = document.getElementById('li-email').value.trim();
+      const password = document.getElementById('li-password').value;
+
+      if (!email || !password) {
+        status.className = 'form-status error';
+        status.textContent = 'Please enter your email and password.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Signing in…';
+      status.textContent = '';
+      status.className = 'form-status';
+
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+
+      if (error) {
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
+        status.className = 'form-status error';
+        status.textContent = error.message === 'Invalid login credentials'
+          ? 'Email or password is incorrect.'
+          : (error.message || 'Something went wrong. Please try again.');
+        return;
+      }
+
+      window.location.href = 'loyalty-dashboard.html';
+    });
+  </script>
+
+</body>
+</html>

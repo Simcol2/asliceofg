@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My G List Dashboard · A Slice of G</title>
+  <link rel="stylesheet" href="css/main.css?v=25">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    /* ── Dashboard shell ── */
+    .dashboard-wrap {
+      min-height: 100vh;
+      background: var(--forest-deep);
+      color: var(--cream);
+      padding-bottom: 4rem;
+    }
+
+    /* Loading overlay */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--forest-deep);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      gap: 1.25rem;
+      transition: opacity .4s ease;
+    }
+    .loading-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 3px solid rgba(201,169,110,.2);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-label {
+      font-family: 'Jost', sans-serif;
+      font-size: .9rem;
+      letter-spacing: .12em;
+      color: var(--gold-light);
+      text-transform: uppercase;
+    }
+
+    /* Toast */
+    #toast-container {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 1200;
+      display: flex;
+      flex-direction: column;
+      gap: .6rem;
+      max-width: 320px;
+    }
+    .toast {
+      padding: .85rem 1.2rem;
+      border-radius: 8px;
+      font-family: 'Jost', sans-serif;
+      font-size: .88rem;
+      font-weight: 500;
+      line-height: 1.4;
+      box-shadow: 0 4px 20px rgba(0,0,0,.45);
+      animation: slideUp .3s ease;
+      cursor: pointer;
+    }
+    .toast.success { background: #1a3326; border: 1px solid #2e6b4a; color: #7ec9a0; }
+    .toast.error   { background: #3a1a1a; border: 1px solid #7a2f2f; color: #f09090; }
+    .toast.info    { background: #1a2733; border: 1px solid #2f5a7a; color: #90bff0; }
+    @keyframes slideUp {
+      from { transform: translateY(16px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+
+    /* ── Page content ── */
+    .dash-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 2.5rem 1rem 0;
+    }
+
+    /* Header greeting */
+    .dash-greeting {
+      font-family: 'Permanent Marker', cursive;
+      font-size: clamp(1.9rem, 5vw, 2.9rem);
+      color: var(--gold);
+      text-align: center;
+      margin-bottom: 2rem;
+      line-height: 1.2;
+    }
+
+    /* ── Points hero card ── */
+    .points-hero {
+      border: 1.5px solid var(--gold);
+      border-radius: 16px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      background: rgba(201,169,110,.04);
+      margin-bottom: 1.75rem;
+    }
+    .points-big {
+      font-family: 'Cormorant SC', serif;
+      font-size: clamp(3.2rem, 10vw, 5.5rem);
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1;
+      letter-spacing: -.01em;
+    }
+    .points-unit {
+      font-family: 'Jost', sans-serif;
+      font-size: .85rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      margin-bottom: .4rem;
+    }
+    .points-dollar {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      color: var(--cream);
+      opacity: .75;
+      margin-bottom: 1rem;
+    }
+    .tier-badge {
+      display: inline-block;
+      padding: .3rem .95rem;
+      border-radius: 999px;
+      font-family: 'Jost', sans-serif;
+      font-size: .78rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      margin-bottom: 1.25rem;
+    }
+    .tier-badge.member   { background: rgba(250,245,238,.12); color: var(--cream); border: 1px solid rgba(250,245,238,.25); }
+    .tier-badge.insider  { background: rgba(201,169,110,.2);  color: var(--gold);  border: 1px solid var(--gold); }
+    .tier-badge.gold     { background: var(--gold);           color: var(--forest-deep); border: 1px solid var(--gold); font-weight: 700; }
+
+    .tier-progress-wrap { text-align: left; }
+    .tier-progress-label {
+      font-family: 'Jost', sans-serif;
+      font-size: .78rem;
+      color: rgba(250,245,238,.55);
+      margin-bottom: .4rem;
+      display: flex;
+      justify-content: space-between;
+    }
+    .tier-bar-bg {
+      height: 7px;
+      background: rgba(201,169,110,.15);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .tier-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light));
+      border-radius: 999px;
+      transition: width .6s ease;
+    }
+
+    /* ── Quick stats ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+    .stat-card {
+      background: rgba(201,169,110,.05);
+      border: 1px solid rgba(201,169,110,.2);
+      border-radius: 12px;
+      padding: 1.1rem 1rem;
+      text-align: center;
+    }
+    .stat-value {
+      font-family: 'Cormorant SC', serif;
+      font-size: clamp(1.3rem, 4vw, 1.9rem);
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1.1;
+    }
+    .stat-label {
+      font-family: 'Jost', sans-serif;
+      font-size: .72rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: rgba(250,245,238,.5);
+      margin-top: .3rem;
+    }
+
+    /* ── Section cards ── */
+    .dash-section {
+      background: rgba(255,255,255,.025);
+      border: 1px solid rgba(201,169,110,.15);
+      border-radius: 14px;
+      padding: 1.6rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .dash-section-title {
+      font-family: 'Cormorant SC', serif;
+      font-size: 1.25rem;
+      color: var(--gold-light);
+      margin-bottom: 1.1rem;
+      letter-spacing: .04em;
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+    }
+    .dash-section-title .icon { font-size: 1rem; }
+
+    /* ── Redeem section ── */
+    .redeem-explainer {
+      font-family: 'Jost', sans-serif;
+      font-size: .88rem;
+      color: rgba(250,245,238,.65);
+      margin-bottom: 1.1rem;
+      line-height: 1.6;
+    }
+    .redeem-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.1rem;
+    }
+    .redeem-select-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: .35rem;
+      flex: 1;
+      min-width: 180px;
+    }
+    .redeem-select-wrap label {
+      font-family: 'Jost', sans-serif;
+      font-size: .78rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: rgba(250,245,238,.55);
+    }
+    .redeem-select {
+      background: rgba(4,13,10,.8);
+      border: 1px solid rgba(201,169,110,.35);
+      border-radius: 8px;
+      color: var(--cream);
+      font-family: 'Jost', sans-serif;
+      font-size: .95rem;
+      padding: .6rem .9rem;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23C9A96E' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right .9rem center;
+      padding-right: 2.2rem;
+      cursor: pointer;
+    }
+    .redeem-select:focus { outline: none; border-color: var(--gold); }
+    .redeem-value-display {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      color: var(--gold-light);
+      padding-top: 1.4rem;
+    }
+    .btn-gold {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      background: var(--gold);
+      color: var(--forest-deep);
+      font-family: 'Jost', sans-serif;
+      font-size: .85rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      border: none;
+      border-radius: 8px;
+      padding: .75rem 1.5rem;
+      cursor: pointer;
+      transition: background .2s, transform .15s;
+    }
+    .btn-gold:hover  { background: var(--gold-light); transform: translateY(-1px); }
+    .btn-gold:active { transform: translateY(0); }
+    .btn-gold:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      background: transparent;
+      color: var(--gold);
+      font-family: 'Jost', sans-serif;
+      font-size: .82rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      border: 1px solid var(--gold);
+      border-radius: 8px;
+      padding: .6rem 1.2rem;
+      cursor: pointer;
+      transition: background .2s, color .2s;
+    }
+    .btn-outline:hover { background: rgba(201,169,110,.12); }
+
+    .code-reveal {
+      display: none;
+      margin-top: 1.1rem;
+      background: rgba(201,169,110,.08);
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      padding: 1.1rem 1.2rem;
+    }
+    .code-reveal.visible { display: block; }
+    .code-reveal-label {
+      font-family: 'Jost', sans-serif;
+      font-size: .75rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: rgba(250,245,238,.5);
+      margin-bottom: .5rem;
+    }
+    .code-reveal-row {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      flex-wrap: wrap;
+    }
+    .code-text {
+      font-family: 'Permanent Marker', cursive;
+      font-size: 1.6rem;
+      color: var(--gold);
+      letter-spacing: .06em;
+      flex: 1;
+    }
+    .redeem-error {
+      display: none;
+      margin-top: .8rem;
+      font-family: 'Jost', sans-serif;
+      font-size: .85rem;
+      color: #f09090;
+      background: rgba(240,100,100,.08);
+      border: 1px solid rgba(240,100,100,.25);
+      border-radius: 8px;
+      padding: .7rem 1rem;
+    }
+    .redeem-error.visible { display: block; }
+
+    /* ── Birthday section ── */
+    .birthday-set {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      font-family: 'Jost', sans-serif;
+      font-size: .95rem;
+      color: var(--cream);
+    }
+    .bday-check {
+      font-size: 1.3rem;
+    }
+    .bday-earned {
+      font-size: .82rem;
+      color: #7ec9a0;
+      display: block;
+      margin-top: .2rem;
+    }
+    .bday-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: .9rem;
+    }
+    .bday-form-group {
+      display: flex;
+      flex-direction: column;
+      gap: .35rem;
+      flex: 1;
+      min-width: 180px;
+    }
+    .bday-form-group label {
+      font-family: 'Jost', sans-serif;
+      font-size: .78rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: rgba(250,245,238,.55);
+    }
+    .input-gold {
+      background: rgba(4,13,10,.8);
+      border: 1px solid rgba(201,169,110,.35);
+      border-radius: 8px;
+      color: var(--cream);
+      font-family: 'Jost', sans-serif;
+      font-size: .95rem;
+      padding: .6rem .9rem;
+    }
+    .input-gold:focus { outline: none; border-color: var(--gold); }
+    .input-gold::-webkit-calendar-picker-indicator { filter: invert(.6) sepia(1) hue-rotate(10deg) saturate(2); cursor: pointer; }
+    .bday-note {
+      font-family: 'Jost', sans-serif;
+      font-size: .8rem;
+      color: rgba(250,245,238,.45);
+      margin-top: .6rem;
+      line-height: 1.5;
+    }
+
+    /* ── Referral section ── */
+    .referral-explainer {
+      font-family: 'Jost', sans-serif;
+      font-size: .88rem;
+      color: rgba(250,245,238,.65);
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+    .referral-link-row {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      flex-wrap: wrap;
+      margin-bottom: .9rem;
+    }
+    .referral-link-box {
+      flex: 1;
+      min-width: 180px;
+      background: rgba(4,13,10,.8);
+      border: 1px solid rgba(201,169,110,.3);
+      border-radius: 8px;
+      padding: .6rem .9rem;
+      font-family: 'Jost', sans-serif;
+      font-size: .82rem;
+      color: var(--gold-light);
+      word-break: break-all;
+      line-height: 1.5;
+    }
+    .referral-stats {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      margin-top: .8rem;
+    }
+    .referral-stat {
+      font-family: 'Jost', sans-serif;
+      font-size: .82rem;
+      color: rgba(250,245,238,.55);
+    }
+    .referral-stat strong {
+      color: var(--gold-light);
+      font-weight: 600;
+    }
+
+    /* ── Transaction history ── */
+    .tx-table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tx-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'Jost', sans-serif;
+      font-size: .86rem;
+    }
+    .tx-table th {
+      text-align: left;
+      font-size: .72rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: rgba(250,245,238,.4);
+      padding: .5rem .75rem;
+      border-bottom: 1px solid rgba(201,169,110,.12);
+      white-space: nowrap;
+    }
+    .tx-table td {
+      padding: .7rem .75rem;
+      border-bottom: 1px solid rgba(201,169,110,.07);
+      color: rgba(250,245,238,.8);
+      vertical-align: middle;
+    }
+    .tx-table tr:last-child td { border-bottom: none; }
+    .tx-table tr:hover td { background: rgba(201,169,110,.04); }
+    .tx-pts.positive { color: #7ec9a0; font-weight: 600; }
+    .tx-pts.negative { color: #f09090; font-weight: 600; }
+    .tx-empty {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.05rem;
+      color: rgba(250,245,238,.4);
+      text-align: center;
+      padding: 2rem 0;
+      font-style: italic;
+    }
+
+    /* ── Sign out ── */
+    .signout-row {
+      text-align: center;
+      padding-top: .5rem;
+    }
+    .btn-signout {
+      background: transparent;
+      border: 1px solid rgba(250,245,238,.2);
+      border-radius: 8px;
+      color: rgba(250,245,238,.5);
+      font-family: 'Jost', sans-serif;
+      font-size: .82rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: .6rem 1.4rem;
+      cursor: pointer;
+      transition: border-color .2s, color .2s;
+    }
+    .btn-signout:hover { border-color: rgba(250,245,238,.5); color: var(--cream); }
+
+    /* ── Footer ── */
+    .dash-footer {
+      text-align: center;
+      padding: 2rem 1rem 1.5rem;
+      font-family: 'Jost', sans-serif;
+      font-size: .78rem;
+      color: rgba(250,245,238,.3);
+      letter-spacing: .05em;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 540px) {
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .stats-row .stat-card:last-child { grid-column: 1 / -1; }
+      .dash-section { padding: 1.2rem 1rem; }
+      .redeem-controls { flex-direction: column; align-items: stretch; }
+      .redeem-value-display { padding-top: 0; }
+    }
+    @media (max-width: 380px) {
+      .stats-row { grid-template-columns: 1fr; }
+      .stats-row .stat-card:last-child { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Loading overlay -->
+<div class="loading-overlay" id="loading-overlay">
+  <div class="spinner"></div>
+  <span class="loading-label">Loading your rewards…</span>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<!-- Navigation -->
+<nav class="main-nav" id="main-nav">
+  <a href="index.html" class="nav-logo">A Slice of G</a>
+  <button class="nav-toggle" id="nav-toggle" aria-label="Open menu">☰</button>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="shop.html">Desserts</a></li>
+    <li><a href="catering.html">Catering</a></li>
+    <li><a href="events.html">Events</a></li>
+    <li><a href="gifting.html">Gifting</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="loyalty.html">G List</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- Dashboard -->
+<div class="dashboard-wrap" id="dashboard-wrap" style="display:none;">
+  <div class="dash-inner">
+
+    <!-- Greeting -->
+    <h1 class="dash-greeting" id="dash-greeting">Welcome back!</h1>
+
+    <!-- Points hero -->
+    <div class="points-hero">
+      <div class="points-unit">Your Points Balance</div>
+      <div class="points-big" id="hero-balance">—</div>
+      <div class="points-dollar" id="hero-dollar">≈ $— in rewards</div>
+      <div>
+        <span class="tier-badge member" id="tier-badge">Member</span>
+      </div>
+      <div class="tier-progress-wrap" id="tier-progress-wrap">
+        <div class="tier-progress-label">
+          <span id="tier-progress-label-left">Progress to next tier</span>
+          <span id="tier-progress-label-right"></span>
+        </div>
+        <div class="tier-bar-bg">
+          <div class="tier-bar-fill" id="tier-bar-fill" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-value" id="stat-total-earned">—</div>
+        <div class="stat-label">Total Earned</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-member-since">—</div>
+        <div class="stat-label">Member Since</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-referral-bonus">—</div>
+        <div class="stat-label">Referral Bonuses</div>
+      </div>
+    </div>
+
+    <!-- Redeem Points -->
+    <div class="dash-section">
+      <div class="dash-section-title"><span class="icon">🎁</span> Redeem Points</div>
+      <p class="redeem-explainer">
+        Trade your points for discount codes to use on any order. Every 100 points = $1 off.
+        Codes are generated instantly and never expire.
+      </p>
+      <div class="redeem-controls">
+        <div class="redeem-select-wrap">
+          <label for="redeem-select">Points to redeem</label>
+          <select class="redeem-select" id="redeem-select">
+            <option value="">— select amount —</option>
+          </select>
+        </div>
+        <div class="redeem-value-display" id="redeem-value-display"></div>
+      </div>
+      <button class="btn-gold" id="btn-redeem" disabled>Generate Discount Code</button>
+      <div class="code-reveal" id="code-reveal">
+        <div class="code-reveal-label">Your discount code</div>
+        <div class="code-reveal-row">
+          <span class="code-text" id="code-text"></span>
+          <button class="btn-outline" id="btn-copy-code">Copy Code</button>
+        </div>
+      </div>
+      <div class="redeem-error" id="redeem-error"></div>
+    </div>
+
+    <!-- Birthday -->
+    <div class="dash-section">
+      <div class="dash-section-title"><span class="icon">🎂</span> Birthday Reward</div>
+      <div id="birthday-set-view" style="display:none;">
+        <div class="birthday-set">
+          <span class="bday-check">✅</span>
+          <div>
+            <span id="bday-display"></span>
+            <span class="bday-earned">+100 birthday points earned!</span>
+          </div>
+        </div>
+      </div>
+      <div id="birthday-form-view" style="display:none;">
+        <p class="redeem-explainer">
+          Add your birthday and earn 100 bonus points — plus we'll make sure you're celebrated
+          with a little something special each year.
+        </p>
+        <form class="bday-form" id="bday-form" novalidate>
+          <div class="bday-form-group">
+            <label for="bday-input">Your birthday</label>
+            <input type="date" class="input-gold" id="bday-input" required>
+          </div>
+          <button type="submit" class="btn-gold" id="btn-save-bday">Save Birthday</button>
+        </form>
+        <p class="bday-note">Your birth year is not required — feel free to enter January 1st of any year as a placeholder.</p>
+      </div>
+    </div>
+
+    <!-- Referral -->
+    <div class="dash-section">
+      <div class="dash-section-title"><span class="icon">💌</span> Refer a Friend</div>
+      <p class="referral-explainer">
+        Share your personal link with friends. When they sign up and place their first order,
+        you both earn bonus points — a sweet deal for everyone.
+      </p>
+      <div class="referral-link-row">
+        <div class="referral-link-box" id="referral-link-box">—</div>
+        <button class="btn-outline" id="btn-copy-referral">Copy Link</button>
+      </div>
+      <div class="referral-stats" id="referral-stats">
+        <span class="referral-stat">Referrals: <strong id="ref-count">—</strong></span>
+        <span class="referral-stat">Completed: <strong id="ref-completed">—</strong></span>
+      </div>
+    </div>
+
+    <!-- Transaction History -->
+    <div class="dash-section">
+      <div class="dash-section-title"><span class="icon">📋</span> Transaction History</div>
+      <div class="tx-table-wrap">
+        <table class="tx-table" id="tx-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Description</th>
+              <th style="text-align:right;">Points</th>
+            </tr>
+          </thead>
+          <tbody id="tx-tbody"></tbody>
+        </table>
+        <div class="tx-empty" id="tx-empty" style="display:none;">No transactions yet — start earning!</div>
+      </div>
+    </div>
+
+    <!-- Sign Out -->
+    <div class="signout-row">
+      <button class="btn-signout" id="btn-signout">Sign Out</button>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <footer class="dash-footer">
+    © 2024 A Slice of G · <a href="mailto:simone.cole2@gmail.com" style="color:inherit;text-decoration:none;">simone.cole2@gmail.com</a>
+  </footer>
+</div><!-- /dashboard-wrap -->
+
+<script>
+  // ── Supabase init ──
+  const { createClient } = supabase;
+  const sb = createClient(
+    'https://rsexseihtkaqoxccrylk.supabase.co',
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJzZXhzZWlodGthcW94Y2NyeWxrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3MDM5ODksImV4cCI6MjEwMzI3OTk4OX0.3DWloZJAzylJGJ7wifQA1_GXK39UKEvwXqGqd3Ep8Zk'
+  );
+
+  // ── Toast ──
+  function showToast(message, type = 'info', duration = 4500) {
+    const container = document.getElementById('toast-container');
+    const t = document.createElement('div');
+    t.className = 'toast ' + type;
+    t.textContent = message;
+    t.addEventListener('click', () => t.remove());
+    container.appendChild(t);
+    setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .3s'; setTimeout(() => t.remove(), 320); }, duration);
+  }
+
+  // ── Copy helper ──
+  function copyText(text, label) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast(label + ' copied!', 'success');
+    }).catch(() => {
+      showToast('Could not copy — please copy manually.', 'error');
+    });
+  }
+
+  // ── Tier helpers ──
+  function tierLabel(tier) {
+    if (tier === 'insider') return 'Rum Cake Insider';
+    if (tier === 'gold')    return 'Gold';
+    return 'Member';
+  }
+  function tierProgress(balance, tier) {
+    if (tier === 'gold') return { pct: 100, label: 'Max Tier', right: 'Gold ✦' };
+    if (tier === 'insider') {
+      const pct = Math.min(100, Math.round((balance / 5000) * 100));
+      const remaining = Math.max(0, 5000 - balance);
+      return { pct, label: 'Progress to Gold', right: remaining > 0 ? remaining.toLocaleString() + ' pts to Gold' : 'Gold unlocked!' };
+    }
+    // member → insider at 1000
+    const pct = Math.min(100, Math.round((balance / 1000) * 100));
+    const remaining = Math.max(0, 1000 - balance);
+    return { pct, label: 'Progress to Rum Cake Insider', right: remaining > 0 ? remaining.toLocaleString() + ' pts to Insider' : 'Insider unlocked!' };
+  }
+
+  // ── Friendly type labels ──
+  const TX_LABELS = {
+    earn_purchase:     'Purchase reward',
+    earn_signup:       'Welcome bonus',
+    earn_birthday_entry: 'Birthday entered',
+    earn_review:       'Review bonus',
+    earn_referral:     'Referral bonus',
+    earn_referred:     'Joined via friend',
+    redeem:            'Redeemed',
+    admin_adjust:      'Adjustment',
+  };
+
+  // ── Date format ──
+  function fmtDate(str) {
+    if (!str) return '—';
+    const d = new Date(str);
+    return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  }
+  function fmtBirthday(str) {
+    if (!str) return '—';
+    // birthday is a DATE string like 1990-07-15
+    const parts = str.split('-');
+    if (parts.length < 2) return str;
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const month = months[parseInt(parts[1], 10) - 1] || '';
+    const day = parseInt(parts[2], 10);
+    return month + ' ' + day;
+  }
+
+  // ── Build redeem dropdown ──
+  function buildRedeemSelect(balance, xmasPromo) {
+    const select = document.getElementById('redeem-select');
+    const minPts = xmasPromo ? 500 : 1000;
+    const maxPts = Math.floor(balance / 500) * 500;
+    select.innerHTML = '<option value="">— select amount —</option>';
+    if (maxPts < minPts) {
+      const opt = document.createElement('option');
+      opt.disabled = true;
+      opt.textContent = 'Need at least ' + minPts.toLocaleString() + ' pts';
+      select.appendChild(opt);
+      return;
+    }
+    for (let p = minPts; p <= maxPts; p += 500) {
+      const opt = document.createElement('option');
+      opt.value = p;
+      opt.textContent = p.toLocaleString() + ' pts = $' + (p / 100).toFixed(0) + ' off';
+      select.appendChild(opt);
+    }
+  }
+
+  // ── Render transactions ──
+  function renderTransactions(txns) {
+    const tbody = document.getElementById('tx-tbody');
+    const empty = document.getElementById('tx-empty');
+    tbody.innerHTML = '';
+    if (!txns || txns.length === 0) {
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+    txns.forEach(tx => {
+      const tr = document.createElement('tr');
+      const isPositive = tx.points >= 0;
+      const ptsText = (isPositive ? '+' : '') + (tx.points || 0).toLocaleString();
+      const ptsClass = isPositive ? 'positive' : 'negative';
+      const label = TX_LABELS[tx.type] || (tx.description || tx.type);
+      tr.innerHTML =
+        '<td style="white-space:nowrap;">' + fmtDate(tx.created_at) + '</td>' +
+        '<td>' + label + '</td>' +
+        '<td style="text-align:right;" class="tx-pts ' + ptsClass + '">' + ptsText + '</td>';
+      tbody.appendChild(tr);
+    });
+  }
+
+  // ── Main init ──
+  async function init() {
+    const { data: { session }, error: sessErr } = await sb.auth.getSession();
+    if (!session) {
+      window.location.href = 'loyalty.html';
+      return;
+    }
+
+    // Load member row
+    const { data: member, error: memberErr } = await sb
+      .from('loyalty_members')
+      .select('*')
+      .eq('auth_user_id', session.user.id)
+      .single();
+
+    if (memberErr || !member) {
+      window.location.href = 'loyalty.html';
+      return;
+    }
+
+    // Load transactions
+    const { data: txns } = await sb
+      .from('loyalty_transactions')
+      .select('*')
+      .eq('member_id', member.id)
+      .order('created_at', { ascending: false })
+      .limit(20);
+
+    // Load referrals
+    const { data: referrals } = await sb
+      .from('loyalty_referrals')
+      .select('id, status')
+      .eq('referrer_id', member.id);
+
+    // ── Populate UI ──
+
+    // Greeting
+    const firstName = (member.name || '').split(' ')[0] || 'friend';
+    document.getElementById('dash-greeting').textContent = 'Welcome back, ' + firstName;
+
+    // Points hero
+    const balance = member.points_balance || 0;
+    document.getElementById('hero-balance').textContent = balance.toLocaleString();
+    document.getElementById('hero-dollar').textContent = '≈ $' + (balance / 100).toFixed(2) + ' in rewards';
+
+    // Tier badge
+    const tierEl = document.getElementById('tier-badge');
+    const tier = member.tier || 'member';
+    tierEl.textContent = tierLabel(tier);
+    tierEl.className = 'tier-badge ' + tier;
+
+    // Progress bar
+    const prog = tierProgress(balance, tier);
+    document.getElementById('tier-progress-label-left').textContent = prog.label;
+    document.getElementById('tier-progress-label-right').textContent = prog.right;
+    document.getElementById('tier-bar-fill').style.width = prog.pct + '%';
+
+    // Stats
+    document.getElementById('stat-total-earned').textContent = (member.total_points_earned || 0).toLocaleString() + ' pts';
+    document.getElementById('stat-member-since').textContent = fmtDate(member.created_at);
+
+    // Referral bonus count
+    const refBonusTxns = (txns || []).filter(t => t.type === 'earn_referral');
+    document.getElementById('stat-referral-bonus').textContent = refBonusTxns.length;
+
+    // Redeem
+    buildRedeemSelect(balance, member.xmas_promo);
+
+    // Birthday
+    if (member.birthday) {
+      document.getElementById('bday-display').textContent = fmtBirthday(member.birthday);
+      document.getElementById('birthday-set-view').style.display = 'block';
+    } else {
+      document.getElementById('birthday-form-view').style.display = 'block';
+    }
+
+    // Referral
+    const refLink = 'https://www.asliceofg.com/loyalty.html?ref=' + (member.referral_code || '');
+    document.getElementById('referral-link-box').textContent = refLink;
+    const totalRefs = referrals ? referrals.length : 0;
+    const completedRefs = referrals ? referrals.filter(r => r.status === 'completed').length : 0;
+    document.getElementById('ref-count').textContent = totalRefs;
+    document.getElementById('ref-completed').textContent = completedRefs;
+
+    // Transactions
+    renderTransactions(txns);
+
+    // Store member for event handlers
+    window._member = member;
+    window._balance = balance;
+
+    // Show dashboard
+    document.getElementById('dashboard-wrap').style.display = 'block';
+    const overlay = document.getElementById('loading-overlay');
+    overlay.classList.add('hidden');
+    setTimeout(() => overlay.style.display = 'none', 450);
+  }
+
+  // ── Redeem controls ──
+  document.getElementById('redeem-select').addEventListener('change', function () {
+    const pts = parseInt(this.value, 10);
+    const display = document.getElementById('redeem-value-display');
+    const btn = document.getElementById('btn-redeem');
+    if (!pts) {
+      display.textContent = '';
+      btn.disabled = true;
+      return;
+    }
+    display.textContent = pts.toLocaleString() + ' pts = $' + (pts / 100).toFixed(0) + ' off';
+    btn.disabled = false;
+  });
+
+  document.getElementById('btn-redeem').addEventListener('click', async function () {
+    const pts = parseInt(document.getElementById('redeem-select').value, 10);
+    if (!pts || !window._member) return;
+
+    this.disabled = true;
+    this.textContent = 'Generating…';
+    document.getElementById('code-reveal').classList.remove('visible');
+    document.getElementById('redeem-error').classList.remove('visible');
+
+    const { data, error } = await sb.rpc('redeem_points', {
+      p_member_id: window._member.id,
+      p_points: pts
+    });
+
+    this.disabled = false;
+    this.textContent = 'Generate Discount Code';
+
+    if (error || !data || data.startsWith('error:')) {
+      const msg = data ? data.replace('error:', '') : (error?.message || 'Something went wrong. Please try again.');
+      const errEl = document.getElementById('redeem-error');
+      errEl.textContent = msg;
+      errEl.classList.add('visible');
+      showToast('Could not generate code: ' + msg, 'error');
+      return;
+    }
+
+    // Success: data = 'ok:G-XXXXXXXX'
+    const code = data.replace('ok:', '');
+    document.getElementById('code-text').textContent = code;
+    document.getElementById('code-reveal').classList.add('visible');
+    showToast('Code generated! Use it at checkout.', 'success');
+
+    // Update displayed balance
+    window._balance = Math.max(0, (window._balance || 0) - pts);
+    document.getElementById('hero-balance').textContent = window._balance.toLocaleString();
+    document.getElementById('hero-dollar').textContent = '≈ $' + (window._balance / 100).toFixed(2) + ' in rewards';
+    buildRedeemSelect(window._balance, window._member.xmas_promo);
+    document.getElementById('redeem-select').value = '';
+    document.getElementById('redeem-value-display').textContent = '';
+    document.getElementById('btn-redeem').disabled = true;
+  });
+
+  document.getElementById('btn-copy-code').addEventListener('click', function () {
+    const code = document.getElementById('code-text').textContent;
+    copyText(code, 'Code');
+  });
+
+  // ── Birthday form ──
+  document.getElementById('bday-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const dateVal = document.getElementById('bday-input').value;
+    if (!dateVal) { showToast('Please enter your birthday.', 'error'); return; }
+
+    const btn = document.getElementById('btn-save-bday');
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+
+    const { data, error } = await sb.rpc('set_member_birthday', { p_birthday: dateVal });
+
+    btn.disabled = false;
+    btn.textContent = 'Save Birthday';
+
+    if (error || (data && data.startsWith('error:'))) {
+      const msg = data ? data.replace('error:', '') : (error?.message || 'Could not save birthday.');
+      if (msg.includes('already_set')) {
+        showToast('Birthday already on file!', 'info');
+      } else {
+        showToast('Error: ' + msg, 'error');
+      }
+      return;
+    }
+
+    // Success
+    document.getElementById('birthday-form-view').style.display = 'none';
+    document.getElementById('bday-display').textContent = fmtBirthday(dateVal);
+    document.getElementById('birthday-set-view').style.display = 'block';
+    showToast('+100 birthday points added to your account!', 'success', 6000);
+
+    // Update balance display
+    window._balance = (window._balance || 0) + 100;
+    document.getElementById('hero-balance').textContent = window._balance.toLocaleString();
+    document.getElementById('hero-dollar').textContent = '≈ $' + (window._balance / 100).toFixed(2) + ' in rewards';
+  });
+
+  // ── Referral copy ──
+  document.getElementById('btn-copy-referral').addEventListener('click', function () {
+    const link = document.getElementById('referral-link-box').textContent;
+    copyText(link, 'Referral link');
+  });
+
+  // ── Sign out ──
+  document.getElementById('btn-signout').addEventListener('click', async function () {
+    this.disabled = true;
+    this.textContent = 'Signing out…';
+    await sb.auth.signOut();
+    window.location.href = 'loyalty.html';
+  });
+
+  // ── Nav toggle ──
+  (function () {
+    const toggle = document.getElementById('nav-toggle');
+    const links  = document.getElementById('nav-links');
+    if (!toggle || !links) return;
+    toggle.addEventListener('click', function () {
+      const open = links.classList.toggle('open');
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      toggle.textContent = open ? '✕' : '☰';
+    });
+  })();
+
+  // ── Boot ──
+  init().catch(err => {
+    console.error('Dashboard init error:', err);
+    window.location.href = 'loyalty.html';
+  });
+</script>
+</body>
+</html>

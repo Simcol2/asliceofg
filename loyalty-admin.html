@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>G List Admin — A Slice of G</title>
+  <link rel="stylesheet" href="css/main.css?v=25">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      background: var(--forest-deep);
+      color: var(--cream);
+      min-height: 100vh;
+      margin: 0;
+      font-family: 'Jost', sans-serif;
+    }
+
+    /* ── Login screen ── */
+    #login-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    #login-screen h1 {
+      font-family: 'Permanent Marker', cursive;
+      color: var(--gold);
+      font-size: clamp(2rem, 6vw, 3rem);
+      margin: 0 0 0.25rem;
+      text-align: center;
+    }
+
+    #login-screen p.sub {
+      font-family: 'Cormorant Garamond', serif;
+      color: var(--gold-light);
+      font-size: 1.1rem;
+      margin: 0 0 2.5rem;
+      opacity: 0.8;
+    }
+
+    .login-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(201,169,110,0.25);
+      border-radius: 12px;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    /* ── Dashboard ── */
+    #dashboard { display: none; }
+
+    .admin-header {
+      background: rgba(0,0,0,0.3);
+      border-bottom: 1px solid rgba(201,169,110,0.2);
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .admin-header h1 {
+      font-family: 'Permanent Marker', cursive;
+      color: var(--gold);
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      margin: 0;
+    }
+
+    .admin-header .breadcrumb {
+      font-family: 'Cormorant Garamond', serif;
+      color: var(--gold-light);
+      font-size: 0.9rem;
+      opacity: 0.7;
+    }
+
+    main.admin-main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+
+    /* ── Cards ── */
+    .admin-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(201,169,110,0.2);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .admin-card-header {
+      background: rgba(201,169,110,0.08);
+      border-bottom: 1px solid rgba(201,169,110,0.15);
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .admin-card-header h2 {
+      font-family: 'Cormorant SC', serif;
+      color: var(--gold);
+      font-size: 1.15rem;
+      margin: 0;
+      letter-spacing: 0.04em;
+    }
+
+    .card-icon {
+      font-size: 1.1rem;
+      opacity: 0.8;
+    }
+
+    .admin-card-body {
+      padding: 1.5rem;
+    }
+
+    /* ── Forms ── */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 540px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      font-family: 'Jost', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      opacity: 0.85;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="number"],
+    input[type="password"] {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(201,169,110,0.25);
+      border-radius: 6px;
+      color: var(--cream);
+      font-family: 'Jost', sans-serif;
+      font-size: 0.95rem;
+      padding: 0.6rem 0.85rem;
+      width: 100%;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    input[type="number"]:focus,
+    input[type="password"]:focus {
+      border-color: var(--gold);
+    }
+
+    input::placeholder { color: rgba(250,245,238,0.3); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      padding: 0.65rem 1.5rem;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      background: var(--gold);
+      color: var(--forest-deep);
+    }
+
+    .btn-primary:hover:not(:disabled) { background: var(--gold-light); }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid rgba(201,169,110,0.4);
+      color: var(--gold-light);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .btn-danger {
+      background: rgba(180,50,50,0.15);
+      border: 1px solid rgba(220,80,80,0.3);
+      color: #e08080;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(180,50,50,0.25);
+      border-color: rgba(220,80,80,0.5);
+    }
+
+    .btn-sm {
+      font-size: 0.75rem;
+      padding: 0.45rem 1rem;
+    }
+
+    /* ── Member preview box ── */
+    .member-preview {
+      background: rgba(201,169,110,0.07);
+      border: 1px solid rgba(201,169,110,0.2);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin-top: 1rem;
+      display: none;
+    }
+
+    .member-preview.visible { display: block; }
+
+    .member-preview .mp-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .member-preview .mp-meta {
+      font-size: 0.85rem;
+      color: var(--cream);
+      opacity: 0.75;
+      margin-top: 0.3rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .mp-meta span { white-space: nowrap; }
+
+    .confirm-row {
+      margin-top: 1rem;
+      display: none;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .confirm-row.visible { display: flex; }
+
+    /* ── Info / note box ── */
+    .info-box {
+      background: rgba(201,169,110,0.06);
+      border-left: 3px solid rgba(201,169,110,0.4);
+      border-radius: 0 6px 6px 0;
+      padding: 0.75rem 1rem;
+      font-size: 0.88rem;
+      color: var(--cream);
+      opacity: 0.8;
+      line-height: 1.6;
+    }
+
+    .info-box + .info-box { margin-top: 0.75rem; }
+
+    /* ── Transactions table ── */
+    .tx-table-wrap {
+      overflow-x: auto;
+      margin-top: 1rem;
+      border-radius: 6px;
+      border: 1px solid rgba(201,169,110,0.15);
+    }
+
+    table.tx-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    .tx-table th {
+      background: rgba(201,169,110,0.1);
+      color: var(--gold-light);
+      font-family: 'Jost', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.6rem 0.9rem;
+      text-align: left;
+      white-space: nowrap;
+      border-bottom: 1px solid rgba(201,169,110,0.15);
+    }
+
+    .tx-table td {
+      padding: 0.55rem 0.9rem;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      color: var(--cream);
+      vertical-align: middle;
+    }
+
+    .tx-table tr:last-child td { border-bottom: none; }
+
+    .tx-table tr:hover td { background: rgba(255,255,255,0.025); }
+
+    .pts-pos { color: #7ec87e; }
+    .pts-neg { color: #e08080; }
+
+    .tier-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid;
+    }
+
+    .tier-bronze { color: #cd7f32; border-color: #cd7f3260; background: #cd7f3215; }
+    .tier-silver { color: #a8a8b8; border-color: #a8a8b860; background: #a8a8b815; }
+    .tier-gold   { color: var(--gold); border-color: rgba(201,169,110,0.5); background: rgba(201,169,110,0.1); }
+    .tier-vip    { color: #d4a0ff; border-color: #d4a0ff60; background: #d4a0ff15; }
+
+    /* ── Member detail card ── */
+    .member-detail {
+      display: none;
+      margin-top: 1rem;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .member-detail.visible { display: flex; }
+
+    .md-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .md-stat {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(201,169,110,0.15);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+    }
+
+    .md-stat .stat-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      opacity: 0.7;
+      margin-bottom: 0.3rem;
+    }
+
+    .md-stat .stat-value {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      color: var(--cream);
+    }
+
+    /* ── Toast ── */
+    #toast-container {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      z-index: 9999;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: #1a2820;
+      border: 1px solid rgba(201,169,110,0.3);
+      border-radius: 8px;
+      padding: 0.8rem 1.2rem;
+      font-size: 0.9rem;
+      color: var(--cream);
+      max-width: 340px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+      animation: slideIn 0.25s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+    }
+
+    .toast.success { border-color: rgba(126,200,126,0.4); }
+    .toast.error   { border-color: rgba(220,80,80,0.4); }
+
+    .toast-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+    .toast.success .toast-icon::before { content: '✓'; color: #7ec87e; }
+    .toast.error   .toast-icon::before { content: '✕'; color: #e08080; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(1rem); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes fadeOut {
+      to { opacity: 0; transform: translateX(1rem); }
+    }
+
+    /* ── Sign out strip ── */
+    .signout-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 1.25rem 1.5rem;
+      background: rgba(255,255,255,0.025);
+      border: 1px solid rgba(201,169,110,0.15);
+      border-radius: 12px;
+    }
+
+    .signout-strip .admin-email {
+      font-size: 0.88rem;
+      color: var(--cream);
+      opacity: 0.6;
+    }
+
+    /* ── Footer ── */
+    footer.admin-footer {
+      text-align: center;
+      padding: 1.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--cream);
+      opacity: 0.3;
+      border-top: 1px solid rgba(201,169,110,0.08);
+      margin-top: 2rem;
+    }
+
+    /* ── Access denied ── */
+    #access-denied {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    #access-denied h2 {
+      font-family: 'Cormorant Garamond', serif;
+      color: #e08080;
+      font-size: 2rem;
+      margin: 0 0 0.5rem;
+    }
+
+    #access-denied p {
+      color: var(--cream);
+      opacity: 0.6;
+      margin: 0 0 1.5rem;
+    }
+
+    /* ── Spinner ── */
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: var(--forest-deep);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      vertical-align: middle;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Divider ── */
+    .form-actions {
+      margin-top: 1.25rem;
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Login screen -->
+<div id="login-screen">
+  <h1>G List Admin</h1>
+  <p class="sub">A Slice of G — Owner Access</p>
+  <div class="login-card">
+    <form id="login-form" autocomplete="on">
+      <div class="field" style="margin-bottom:1rem;">
+        <label for="login-email">Email</label>
+        <input type="email" id="login-email" autocomplete="email" placeholder="admin@example.com" required>
+      </div>
+      <div class="field" style="margin-bottom:1.5rem;">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" autocomplete="current-password" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;" id="login-btn">Sign In</button>
+      <div id="login-error" style="margin-top:0.9rem;font-size:0.85rem;color:#e08080;text-align:center;display:none;"></div>
+    </form>
+  </div>
+</div>
+
+<!-- Access denied -->
+<div id="access-denied">
+  <h2>Access Denied</h2>
+  <p>This account does not have admin privileges.</p>
+  <button class="btn btn-secondary btn-sm" id="denied-signout-btn">Sign out</button>
+</div>
+
+<!-- Dashboard -->
+<div id="dashboard">
+  <header class="admin-header">
+    <div>
+      <h1>G List Admin</h1>
+      <div class="breadcrumb">A Slice of G — Loyalty Program</div>
+    </div>
+  </header>
+
+  <main class="admin-main">
+
+    <!-- 1. Award Points for Order -->
+    <div class="admin-card" id="card-award">
+      <div class="admin-card-header">
+        <span class="card-icon">🛒</span>
+        <h2>Award Points for Order</h2>
+      </div>
+      <div class="admin-card-body">
+        <form id="award-form" autocomplete="off">
+          <div class="form-row">
+            <div class="field">
+              <label for="award-email">Member Email</label>
+              <input type="email" id="award-email" placeholder="customer@email.com" required>
+            </div>
+            <div class="field">
+              <label for="award-amount">Order Amount ($)</label>
+              <input type="number" id="award-amount" placeholder="45.00" min="0" step="0.01">
+            </div>
+          </div>
+          <div class="form-row" style="margin-top:1rem;">
+            <div class="field">
+              <label for="award-ref">Order Reference <span style="opacity:0.5;font-size:0.85em;">(optional)</span></label>
+              <input type="text" id="award-ref" placeholder="e.g. #1042">
+            </div>
+            <div class="field">
+              <label for="award-points">Points to Award</label>
+              <input type="number" id="award-points" placeholder="450" min="0" step="1">
+            </div>
+          </div>
+          <div class="form-row" style="margin-top:1rem;">
+            <div class="field full">
+              <label for="award-note">Note</label>
+              <input type="text" id="award-note" placeholder="Purchase - $45.00">
+            </div>
+          </div>
+
+          <div class="member-preview" id="award-preview">
+            <div class="mp-name" id="award-preview-name"></div>
+            <div class="mp-meta">
+              <span id="award-preview-tier"></span>
+              <span>Balance: <strong id="award-preview-balance"></strong> pts</span>
+              <span>After award: <strong id="award-preview-after"></strong> pts</span>
+            </div>
+          </div>
+
+          <div class="confirm-row" id="award-confirm-row">
+            <button type="button" class="btn btn-primary" id="award-confirm-btn">Confirm &amp; Award Points</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="award-cancel-btn">Cancel</button>
+          </div>
+
+          <div class="form-actions" id="award-lookup-actions">
+            <button type="submit" class="btn btn-primary" id="award-lookup-btn">Look Up Member</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 2. Manual Points Adjustment -->
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <span class="card-icon">⚖️</span>
+        <h2>Manual Points Adjustment</h2>
+      </div>
+      <div class="admin-card-body">
+        <form id="adjust-form" autocomplete="off">
+          <div class="form-row">
+            <div class="field">
+              <label for="adjust-email">Member Email</label>
+              <input type="email" id="adjust-email" placeholder="customer@email.com" required>
+            </div>
+            <div class="field">
+              <label for="adjust-points">Points (+ add / − remove)</label>
+              <input type="number" id="adjust-points" placeholder="-50 or 200" step="1" required>
+            </div>
+          </div>
+          <div class="form-row" style="margin-top:1rem;">
+            <div class="field full">
+              <label for="adjust-reason">Reason <span style="color:#e08080;">*</span></label>
+              <input type="text" id="adjust-reason" placeholder="e.g. Correction for order #1042" required>
+            </div>
+          </div>
+
+          <div class="member-preview" id="adjust-preview">
+            <div class="mp-name" id="adjust-preview-name"></div>
+            <div class="mp-meta">
+              <span id="adjust-preview-tier"></span>
+              <span>Current balance: <strong id="adjust-preview-balance"></strong> pts</span>
+              <span>After: <strong id="adjust-preview-after"></strong> pts</span>
+            </div>
+          </div>
+
+          <div class="confirm-row" id="adjust-confirm-row">
+            <button type="button" class="btn btn-primary" id="adjust-confirm-btn">Confirm Adjustment</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="adjust-cancel-btn">Cancel</button>
+          </div>
+
+          <div class="form-actions" id="adjust-lookup-actions">
+            <button type="submit" class="btn btn-primary" id="adjust-lookup-btn">Look Up Member</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 3. Complete Referral -->
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <span class="card-icon">🤝</span>
+        <h2>Complete Referral</h2>
+      </div>
+      <div class="admin-card-body">
+        <div class="info-box" style="margin-bottom:1.25rem;">
+          When a referred member places their first order, complete their referral here to award <strong style="color:var(--gold);">300 points</strong> to the person who referred them.
+        </div>
+
+        <form id="referral-form" autocomplete="off">
+          <div class="form-row">
+            <div class="field">
+              <label for="referral-email">Referred Member's Email</label>
+              <input type="email" id="referral-email" placeholder="newmember@email.com" required>
+            </div>
+          </div>
+
+          <div class="member-preview" id="referral-preview">
+            <div class="mp-name" id="referral-preview-name"></div>
+            <div class="mp-meta">
+              <span id="referral-preview-info"></span>
+            </div>
+          </div>
+
+          <div class="confirm-row" id="referral-confirm-row">
+            <button type="button" class="btn btn-primary" id="referral-confirm-btn">Complete Referral &amp; Award 300 pts</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="referral-cancel-btn">Cancel</button>
+          </div>
+
+          <div class="form-actions" id="referral-lookup-actions">
+            <button type="submit" class="btn btn-primary">Look Up Referral</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 4. Member Search -->
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <span class="card-icon">🔍</span>
+        <h2>Member Search</h2>
+      </div>
+      <div class="admin-card-body">
+        <div class="info-box" style="margin-bottom:1.25rem;">
+          RLS policies restrict cross-member lookups for security. If a search returns no results for a member you know exists, use the <a href="https://supabase.com/dashboard/project/rsexseihtkaqoxccrylk/editor" target="_blank" rel="noopener" style="color:var(--gold);">Supabase Table Editor</a> for full database access.
+        </div>
+
+        <form id="search-form" autocomplete="off">
+          <div class="form-row">
+            <div class="field full" style="display:flex;gap:0.75rem;align-items:flex-end;">
+              <div style="flex:1;">
+                <label for="search-email">Member Email</label>
+                <input type="email" id="search-email" placeholder="customer@email.com" required>
+              </div>
+              <button type="submit" class="btn btn-primary" id="search-btn" style="flex-shrink:0;">Search</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="member-detail" id="search-result">
+          <div class="md-grid" id="search-stats"></div>
+          <div>
+            <div style="font-family:'Cormorant SC',serif;color:var(--gold);font-size:0.95rem;letter-spacing:0.04em;margin-bottom:0.6rem;">Last 10 Transactions</div>
+            <div class="tx-table-wrap">
+              <table class="tx-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Points</th>
+                    <th>Note</th>
+                  </tr>
+                </thead>
+                <tbody id="search-tx-body">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Birthday Claims -->
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <span class="card-icon">🎂</span>
+        <h2>Birthday Claims</h2>
+      </div>
+      <div class="admin-card-body">
+        <div class="info-box">
+          Birthday gift claims are managed via email. When a member's birthday arrives, the system sends them a notification with a unique claim link. Check your inbox for birthday notifications sent by the loyalty system.
+        </div>
+        <div class="info-box" style="margin-top:0.75rem;">
+          To view upcoming birthdays or manually trigger a birthday award, use the <a href="https://supabase.com/dashboard/project/rsexseihtkaqoxccrylk/editor" target="_blank" rel="noopener" style="color:var(--gold);">Supabase Table Editor</a> to query the <code style="font-size:0.9em;opacity:0.9;">loyalty_members</code> table filtered by <code style="font-size:0.9em;opacity:0.9;">birthday</code>.
+        </div>
+      </div>
+    </div>
+
+    <!-- Sign Out -->
+    <div class="signout-strip">
+      <div>
+        <div style="font-family:'Cormorant SC',serif;color:var(--gold);font-size:0.95rem;letter-spacing:0.04em;">Signed in as Admin</div>
+        <div class="admin-email" id="admin-email-display"></div>
+      </div>
+      <button class="btn btn-danger btn-sm" id="signout-btn">Sign Out</button>
+    </div>
+
+  </main>
+
+  <footer class="admin-footer">
+    &copy; 2024 A Slice of G — Admin Panel
+  </footer>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<script>
+  'use strict';
+
+  const SUPABASE_URL = 'https://rsexseihtkaqoxccrylk.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJzZXhzZWlodGthcW94Y2NyeWxrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3MDM5ODksImV4cCI6MjEwMzI3OTk4OX0.3DWloZJAzylJGJ7wifQA1_GXK39UKEvwXqGqd3Ep8Zk';
+  const ADMIN_EMAIL = 'simone.cole2@gmail.com';
+
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  // ── UI helpers ────────────────────────────────────────────────────────────
+
+  function showScreen(name) {
+    document.getElementById('login-screen').style.display   = name === 'login'   ? '' : 'none';
+    document.getElementById('access-denied').style.display  = name === 'denied'  ? 'flex' : 'none';
+    document.getElementById('dashboard').style.display      = name === 'dash'    ? '' : 'none';
+  }
+
+  function toast(message, type = 'success') {
+    const container = document.getElementById('toast-container');
+    const el = document.createElement('div');
+    el.className = 'toast ' + type;
+    el.innerHTML = `<span class="toast-icon"></span><span>${message}</span>`;
+    container.appendChild(el);
+    setTimeout(() => {
+      el.style.animation = 'fadeOut 0.3s ease forwards';
+      el.addEventListener('animationend', () => el.remove());
+    }, 4500);
+  }
+
+  function setLoading(btn, loading) {
+    if (loading) {
+      btn.disabled = true;
+      btn._origText = btn.innerHTML;
+      btn.innerHTML = '<span class="spinner"></span>';
+    } else {
+      btn.disabled = false;
+      btn.innerHTML = btn._origText || btn.innerHTML;
+    }
+  }
+
+  function tierBadge(tier) {
+    const t = (tier || 'bronze').toLowerCase();
+    return `<span class="tier-badge tier-${t}">${t}</span>`;
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return '—';
+    return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function txTypeName(type) {
+    const map = {
+      earn_purchase: 'Purchase',
+      redeem: 'Redemption',
+      admin_adjust: 'Adjustment',
+      birthday_gift: 'Birthday Gift',
+      referral_bonus: 'Referral Bonus',
+      signup_bonus: 'Signup Bonus',
+      xmas_promo: 'Xmas Promo',
+    };
+    return map[type] || type;
+  }
+
+  // ── Auth flow ─────────────────────────────────────────────────────────────
+
+  async function checkSession() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) { showScreen('login'); return; }
+    if (session.user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+      await sb.auth.signOut();
+      showScreen('denied');
+      return;
+    }
+    showScreen('dash');
+    document.getElementById('admin-email-display').textContent = session.user.email;
+  }
+
+  document.getElementById('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('login-btn');
+    const errEl = document.getElementById('login-error');
+    errEl.style.display = 'none';
+
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+
+    setLoading(btn, true);
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    setLoading(btn, false);
+
+    if (error) {
+      errEl.textContent = error.message;
+      errEl.style.display = 'block';
+      return;
+    }
+
+    if (data.user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+      await sb.auth.signOut();
+      errEl.textContent = 'Access denied. This account does not have admin privileges.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    showScreen('dash');
+    document.getElementById('admin-email-display').textContent = data.user.email;
+  });
+
+  document.getElementById('signout-btn').addEventListener('click', async () => {
+    await sb.auth.signOut();
+    showScreen('login');
+  });
+
+  document.getElementById('denied-signout-btn').addEventListener('click', async () => {
+    await sb.auth.signOut();
+    showScreen('login');
+  });
+
+  // ── Utility: look up a member by email ───────────────────────────────────
+
+  async function lookupMember(email) {
+    const { data, error } = await sb
+      .from('loyalty_members')
+      .select('*')
+      .eq('email', email.toLowerCase().trim())
+      .single();
+    return { member: data, error };
+  }
+
+  // ── 1. Award Points for Order ─────────────────────────────────────────────
+
+  let awardMember = null;
+
+  // Auto-calculate points when amount changes
+  document.getElementById('award-amount').addEventListener('input', () => {
+    const amt = parseFloat(document.getElementById('award-amount').value) || 0;
+    const pts = Math.round(amt * 10);
+    document.getElementById('award-points').value = pts || '';
+    const noteEl = document.getElementById('award-note');
+    if (amt > 0) {
+      noteEl.value = `Purchase - $${amt.toFixed(2)}`;
+    }
+    updateAwardPreview();
+  });
+
+  document.getElementById('award-points').addEventListener('input', updateAwardPreview);
+
+  function updateAwardPreview() {
+    if (!awardMember) return;
+    const pts = parseInt(document.getElementById('award-points').value) || 0;
+    document.getElementById('award-preview-after').textContent = (awardMember.points_balance + pts).toLocaleString();
+  }
+
+  document.getElementById('award-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('award-lookup-btn');
+    const email = document.getElementById('award-email').value.trim();
+
+    setLoading(btn, true);
+    const { member, error } = await lookupMember(email);
+    setLoading(btn, false);
+
+    if (error || !member) {
+      toast('Member not found. ' + (error?.message || 'Check the email address.'), 'error');
+      return;
+    }
+
+    awardMember = member;
+
+    const pts = parseInt(document.getElementById('award-points').value) || 0;
+    document.getElementById('award-preview-name').textContent = member.full_name || member.email;
+    document.getElementById('award-preview-tier').innerHTML = tierBadge(member.tier);
+    document.getElementById('award-preview-balance').textContent = (member.points_balance || 0).toLocaleString();
+    document.getElementById('award-preview-after').textContent = ((member.points_balance || 0) + pts).toLocaleString();
+
+    document.getElementById('award-preview').classList.add('visible');
+    document.getElementById('award-confirm-row').classList.add('visible');
+    document.getElementById('award-lookup-actions').style.display = 'none';
+  });
+
+  document.getElementById('award-cancel-btn').addEventListener('click', resetAwardForm);
+
+  function resetAwardForm() {
+    awardMember = null;
+    document.getElementById('award-form').reset();
+    document.getElementById('award-preview').classList.remove('visible');
+    document.getElementById('award-confirm-row').classList.remove('visible');
+    document.getElementById('award-lookup-actions').style.display = '';
+  }
+
+  document.getElementById('award-confirm-btn').addEventListener('click', async () => {
+    if (!awardMember) return;
+    const btn = document.getElementById('award-confirm-btn');
+
+    const pts = parseInt(document.getElementById('award-points').value) || 0;
+    if (pts <= 0) { toast('Points must be greater than 0.', 'error'); return; }
+
+    const note = document.getElementById('award-note').value.trim() || 'Purchase';
+    const orderRef = document.getElementById('award-ref').value.trim() || null;
+    const dollarAmt = parseFloat(document.getElementById('award-amount').value) || 0;
+    const orderAmtCents = dollarAmt > 0 ? Math.round(dollarAmt * 100) : null;
+
+    setLoading(btn, true);
+    const { data, error } = await sb.rpc('award_points', {
+      p_member_id: awardMember.id,
+      p_type: 'earn_purchase',
+      p_points: pts,
+      p_desc: note,
+      p_order_ref: orderRef,
+      p_order_amt: orderAmtCents,
+    });
+    setLoading(btn, false);
+
+    if (error) {
+      toast('Error awarding points: ' + error.message, 'error');
+      return;
+    }
+
+    const newBal = (awardMember.points_balance || 0) + pts;
+    toast(`Awarded ${pts.toLocaleString()} pts to ${awardMember.full_name || awardMember.email}. New balance: ${newBal.toLocaleString()} pts.`);
+    resetAwardForm();
+  });
+
+  // ── 2. Manual Points Adjustment ──────────────────────────────────────────
+
+  let adjustMember = null;
+
+  document.getElementById('adjust-points').addEventListener('input', () => {
+    if (!adjustMember) return;
+    const pts = parseInt(document.getElementById('adjust-points').value) || 0;
+    document.getElementById('adjust-preview-after').textContent =
+      ((adjustMember.points_balance || 0) + pts).toLocaleString();
+  });
+
+  document.getElementById('adjust-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('adjust-lookup-btn');
+    const email = document.getElementById('adjust-email').value.trim();
+
+    setLoading(btn, true);
+    const { member, error } = await lookupMember(email);
+    setLoading(btn, false);
+
+    if (error || !member) {
+      toast('Member not found. ' + (error?.message || 'Check the email address.'), 'error');
+      return;
+    }
+
+    adjustMember = member;
+    const pts = parseInt(document.getElementById('adjust-points').value) || 0;
+
+    document.getElementById('adjust-preview-name').textContent = member.full_name || member.email;
+    document.getElementById('adjust-preview-tier').innerHTML = tierBadge(member.tier);
+    document.getElementById('adjust-preview-balance').textContent = (member.points_balance || 0).toLocaleString();
+    document.getElementById('adjust-preview-after').textContent = ((member.points_balance || 0) + pts).toLocaleString();
+
+    document.getElementById('adjust-preview').classList.add('visible');
+    document.getElementById('adjust-confirm-row').classList.add('visible');
+    document.getElementById('adjust-lookup-actions').style.display = 'none';
+  });
+
+  document.getElementById('adjust-cancel-btn').addEventListener('click', resetAdjustForm);
+
+  function resetAdjustForm() {
+    adjustMember = null;
+    document.getElementById('adjust-form').reset();
+    document.getElementById('adjust-preview').classList.remove('visible');
+    document.getElementById('adjust-confirm-row').classList.remove('visible');
+    document.getElementById('adjust-lookup-actions').style.display = '';
+  }
+
+  document.getElementById('adjust-confirm-btn').addEventListener('click', async () => {
+    if (!adjustMember) return;
+    const btn = document.getElementById('adjust-confirm-btn');
+
+    const pts = parseInt(document.getElementById('adjust-points').value);
+    if (!pts || pts === 0) { toast('Points adjustment cannot be zero.', 'error'); return; }
+
+    const reason = document.getElementById('adjust-reason').value.trim();
+    if (!reason) { toast('Reason is required.', 'error'); return; }
+
+    setLoading(btn, true);
+    const { error } = await sb.rpc('award_points', {
+      p_member_id: adjustMember.id,
+      p_type: 'admin_adjust',
+      p_points: pts,
+      p_desc: reason,
+      p_order_ref: null,
+      p_order_amt: null,
+    });
+    setLoading(btn, false);
+
+    if (error) {
+      toast('Error applying adjustment: ' + error.message, 'error');
+      return;
+    }
+
+    const newBal = (adjustMember.points_balance || 0) + pts;
+    const sign = pts > 0 ? '+' : '';
+    toast(`Applied ${sign}${pts.toLocaleString()} pts to ${adjustMember.full_name || adjustMember.email}. New balance: ~${newBal.toLocaleString()} pts.`);
+    resetAdjustForm();
+  });
+
+  // ── 3. Complete Referral ──────────────────────────────────────────────────
+
+  let referralData = null; // { referredMember, referral }
+
+  document.getElementById('referral-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = e.submitter;
+    const email = document.getElementById('referral-email').value.trim();
+
+    setLoading(btn, true);
+
+    // Step 1: find the referred member
+    const { member: referred, error: mErr } = await lookupMember(email);
+    if (mErr || !referred) {
+      setLoading(btn, false);
+      toast('Member not found. ' + (mErr?.message || 'Check the email address.'), 'error');
+      return;
+    }
+
+    // Step 2: find a pending referral for this member
+    const { data: referral, error: rErr } = await sb
+      .from('loyalty_referrals')
+      .select('*, referrer:referrer_id(id, full_name, email, points_balance)')
+      .eq('referred_id', referred.id)
+      .eq('status', 'pending')
+      .maybeSingle();
+
+    setLoading(btn, false);
+
+    if (rErr) {
+      toast('Error looking up referral: ' + rErr.message, 'error');
+      return;
+    }
+
+    if (!referral) {
+      toast('No pending referral found for this member. They may not have been referred, or the referral is already completed.', 'error');
+      return;
+    }
+
+    referralData = { referred, referral };
+
+    const referrerName = referral.referrer?.full_name || referral.referrer?.email || 'Unknown';
+    const referrerBalance = referral.referrer?.points_balance || 0;
+
+    document.getElementById('referral-preview-name').textContent =
+      `${referred.full_name || referred.email} was referred by ${referrerName}`;
+    document.getElementById('referral-preview-info').innerHTML =
+      `Referrer current balance: <strong>${referrerBalance.toLocaleString()} pts</strong> &rarr; after: <strong>${(referrerBalance + 300).toLocaleString()} pts</strong>`;
+
+    document.getElementById('referral-preview').classList.add('visible');
+    document.getElementById('referral-confirm-row').classList.add('visible');
+    document.getElementById('referral-lookup-actions').style.display = 'none';
+  });
+
+  document.getElementById('referral-cancel-btn').addEventListener('click', resetReferralForm);
+
+  function resetReferralForm() {
+    referralData = null;
+    document.getElementById('referral-form').reset();
+    document.getElementById('referral-preview').classList.remove('visible');
+    document.getElementById('referral-confirm-row').classList.remove('visible');
+    document.getElementById('referral-lookup-actions').style.display = '';
+  }
+
+  document.getElementById('referral-confirm-btn').addEventListener('click', async () => {
+    if (!referralData) return;
+    const btn = document.getElementById('referral-confirm-btn');
+    const { referred, referral } = referralData;
+
+    setLoading(btn, true);
+
+    // Update referral status to completed
+    const { error: upErr } = await sb
+      .from('loyalty_referrals')
+      .update({ status: 'completed', completed_at: new Date().toISOString() })
+      .eq('id', referral.id);
+
+    if (upErr) {
+      setLoading(btn, false);
+      toast('Error completing referral: ' + upErr.message, 'error');
+      return;
+    }
+
+    // Award 300 points to referrer
+    const referrerId = referral.referrer_id || referral.referrer?.id;
+    const { error: aErr } = await sb.rpc('award_points', {
+      p_member_id: referrerId,
+      p_type: 'referral_bonus',
+      p_points: 300,
+      p_desc: `Referral bonus — ${referred.full_name || referred.email} placed their first order`,
+      p_order_ref: null,
+      p_order_amt: null,
+    });
+
+    setLoading(btn, false);
+
+    if (aErr) {
+      toast('Referral marked complete but error awarding points: ' + aErr.message, 'error');
+      return;
+    }
+
+    const referrerName = referral.referrer?.full_name || referral.referrer?.email || 'Referrer';
+    toast(`Referral completed! Awarded 300 pts to ${referrerName}.`);
+    resetReferralForm();
+  });
+
+  // ── 4. Member Search ──────────────────────────────────────────────────────
+
+  document.getElementById('search-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('search-btn');
+    const email = document.getElementById('search-email').value.trim();
+
+    setLoading(btn, true);
+    const { member, error: mErr } = await lookupMember(email);
+
+    if (mErr || !member) {
+      setLoading(btn, false);
+      document.getElementById('search-result').classList.remove('visible');
+      toast(
+        mErr?.code === 'PGRST116'
+          ? 'No member found with that email.'
+          : (mErr?.message || 'Member not found.') + ' RLS may be blocking access — try the Supabase dashboard.',
+        'error'
+      );
+      return;
+    }
+
+    // Fetch last 10 transactions
+    const { data: txns, error: tErr } = await sb
+      .from('loyalty_transactions')
+      .select('*')
+      .eq('member_id', member.id)
+      .order('created_at', { ascending: false })
+      .limit(10);
+
+    setLoading(btn, false);
+
+    // Render stats
+    const statsEl = document.getElementById('search-stats');
+    statsEl.innerHTML = `
+      <div class="md-stat">
+        <div class="stat-label">Name</div>
+        <div class="stat-value" style="font-size:1.1rem;">${member.full_name || '—'}</div>
+      </div>
+      <div class="md-stat">
+        <div class="stat-label">Tier</div>
+        <div class="stat-value">${tierBadge(member.tier)}</div>
+      </div>
+      <div class="md-stat">
+        <div class="stat-label">Balance</div>
+        <div class="stat-value">${(member.points_balance || 0).toLocaleString()} pts</div>
+      </div>
+      <div class="md-stat">
+        <div class="stat-label">Total Earned</div>
+        <div class="stat-value">${(member.total_points_earned || 0).toLocaleString()} pts</div>
+      </div>
+      <div class="md-stat">
+        <div class="stat-label">Birthday</div>
+        <div class="stat-value" style="font-size:1rem;">${member.birthday ? member.birthday : '—'}</div>
+      </div>
+      <div class="md-stat">
+        <div class="stat-label">Xmas Promo</div>
+        <div class="stat-value" style="font-size:1rem;">${member.xmas_promo_used ? '✓ Used' : '— Not used'}</div>
+      </div>
+      <div class="md-stat">
+        <div class="stat-label">Joined</div>
+        <div class="stat-value" style="font-size:1rem;">${fmtDate(member.created_at)}</div>
+      </div>
+    `;
+
+    // Render transactions
+    const tbody = document.getElementById('search-tx-body');
+    if (tErr || !txns || txns.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;opacity:0.5;padding:1rem;">No transactions found.</td></tr>`;
+    } else {
+      tbody.innerHTML = txns.map(tx => {
+        const ptsClass = tx.points >= 0 ? 'pts-pos' : 'pts-neg';
+        const sign = tx.points >= 0 ? '+' : '';
+        return `<tr>
+          <td style="white-space:nowrap;">${fmtDate(tx.created_at)}</td>
+          <td>${txTypeName(tx.type)}</td>
+          <td class="${ptsClass}">${sign}${(tx.points || 0).toLocaleString()}</td>
+          <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${(tx.description || '').replace(/"/g,'&quot;')}">${tx.description || '—'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    document.getElementById('search-result').classList.add('visible');
+  });
+
+  // ── Init ──────────────────────────────────────────────────────────────────
+
+  checkSession();
+</script>
+</body>
+</html>
