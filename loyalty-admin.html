@@ -503,8 +503,10 @@
       align-items: center;
     }
   </style>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/loyalty.css?v=1">
 </head>
-<body>
+<body class="page-loyalty loyalty-admin-page">
 
 <!-- Login screen -->
 <div id="login-screen">
@@ -547,7 +549,7 @@
     <!-- 1. Award Points for Order -->
     <div class="admin-card" id="card-award">
       <div class="admin-card-header">
-        <span class="card-icon">🛒</span>
+
         <h2>Award Points for Order</h2>
       </div>
       <div class="admin-card-body">
@@ -574,6 +576,8 @@
           </div>
           <div class="form-row" style="margin-top:1rem;">
             <div class="field full">
+              <label for="award-kind">Purchase type</label>
+              <select id="award-kind"><option value="earn_purchase">Treat order</option><option value="earn_gift_card">Verified Square gift-card purchase</option></select>
               <label for="award-note">Note</label>
               <input type="text" id="award-note" placeholder="Purchase - $45.00">
             </div>
@@ -603,7 +607,7 @@
     <!-- 2. Manual Points Adjustment -->
     <div class="admin-card">
       <div class="admin-card-header">
-        <span class="card-icon">⚖️</span>
+
         <h2>Manual Points Adjustment</h2>
       </div>
       <div class="admin-card-body">
@@ -649,12 +653,12 @@
     <!-- 3. Complete Referral -->
     <div class="admin-card">
       <div class="admin-card-header">
-        <span class="card-icon">🤝</span>
+
         <h2>Complete Referral</h2>
       </div>
       <div class="admin-card-body">
         <div class="info-box" style="margin-bottom:1.25rem;">
-          When a referred member places their first order, complete their referral here to award <strong style="color:var(--gold);">300 points</strong> to the person who referred them.
+          When a referred member places their first order, complete their referral here to award <strong style="color:var(--gold);">500 points</strong> to the person who referred them.
         </div>
 
         <form id="referral-form" autocomplete="off">
@@ -673,7 +677,7 @@
           </div>
 
           <div class="confirm-row" id="referral-confirm-row">
-            <button type="button" class="btn btn-primary" id="referral-confirm-btn">Complete Referral &amp; Award 300 pts</button>
+            <button type="button" class="btn btn-primary" id="referral-confirm-btn">Complete Referral &amp; Award 500 pts</button>
             <button type="button" class="btn btn-secondary btn-sm" id="referral-cancel-btn">Cancel</button>
           </div>
 
@@ -687,7 +691,7 @@
     <!-- 4. Member Search -->
     <div class="admin-card">
       <div class="admin-card-header">
-        <span class="card-icon">🔍</span>
+
         <h2>Member Search</h2>
       </div>
       <div class="admin-card-body">
@@ -730,25 +734,18 @@
       </div>
     </div>
 
-    <!-- 5. Review Claims -->
-    <div class="admin-card">
-      <div class="admin-card-header">
-        <span class="card-icon">⭐</span>
-        <h2>Review Claims <span id="review-badge" style="display:none;background:#C9A96E;color:#040d0a;font-size:0.7rem;font-weight:700;padding:2px 8px;border-radius:10px;margin-left:8px;vertical-align:middle;"></span></h2>
-      </div>
+    <section class="admin-card">
+      <div class="admin-card-header"><h2>Social Tag Claims</h2></div>
       <div class="admin-card-body">
-        <div class="info-box" style="margin-bottom:1rem;">
-          Members submit a claim after leaving a Google review. Verify on Google, then approve to award 250 points.
-          <a href="https://www.google.com/maps/search/a+slice+of+g" target="_blank" rel="noopener" style="color:var(--gold);margin-left:6px;">Check Google Reviews →</a>
-        </div>
-        <div id="review-claims-list"><p style="color:rgba(250,245,238,.5);font-style:italic;">Loading…</p></div>
+        <p class="info-box">Verify the tag and the posting month before approving 500 points. Check your email for Story or private-post screenshots.</p>
+        <div id="social-claims-list" aria-live="polite"></div>
       </div>
-    </div>
+    </section>
 
     <!-- 6. Birthday Claims -->
     <div class="admin-card">
       <div class="admin-card-header">
-        <span class="card-icon">🎂</span>
+
         <h2>Birthday Claims</h2>
       </div>
       <div class="admin-card-body">
@@ -801,7 +798,7 @@
     const container = document.getElementById('toast-container');
     const el = document.createElement('div');
     el.className = 'toast ' + type;
-    el.innerHTML = `<span class="toast-icon"></span><span>${message}</span>`;
+    el.textContent = message;
     container.appendChild(el);
     setTimeout(() => {
       el.style.animation = 'fadeOut 0.3s ease forwards';
@@ -821,8 +818,9 @@
   }
 
   function tierBadge(tier) {
-    const t = (tier || 'bronze').toLowerCase();
-    return `<span class="tier-badge tier-${t}">${t}</span>`;
+    const labels = { member: 'Testing the Waters', insider: 'It’s a Situationship', gold: 'Marriage Material' };
+    const key = Object.hasOwn(labels, tier) ? tier : 'member';
+    return `<span class="tier-badge tier-${key}">${labels[key]}</span>`;
   }
 
   function fmtDate(iso) {
@@ -832,6 +830,10 @@
 
   function txTypeName(type) {
     const map = {
+      earn_social: 'Tagged social post',
+      earn_gift_card: 'Gift-card purchase',
+      earn_referral: 'First order referral',
+      earn_referral_signup: 'Referral signup',
       earn_purchase: 'Purchase',
       redeem: 'Redemption',
       admin_adjust: 'Adjustment',
@@ -848,77 +850,50 @@
   async function checkSession() {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) { showScreen('login'); return; }
-    if (session.user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+    if (!(await sb.rpc('is_g_list_admin')).data) {
       await sb.auth.signOut();
       showScreen('denied');
       return;
     }
     showScreen('dash');
     document.getElementById('admin-email-display').textContent = session.user.email;
-    loadReviewClaims();
+    loadSocialClaims();
   }
 
-  // ── Review claims ──
-  async function loadReviewClaims() {
-    const listEl = document.getElementById('review-claims-list');
-    const { data: claims, error } = await sb
-      .from('loyalty_review_claims')
-      .select('id, status, note, created_at, member_id, loyalty_members(name, email)')
-      .eq('status', 'pending')
-      .order('created_at');
-
-    if (error) { listEl.innerHTML = '<p style="color:#e07070;">Could not load claims.</p>'; return; }
-
-    const badge = document.getElementById('review-badge');
-    if (claims && claims.length > 0) {
-      badge.textContent = claims.length + ' pending';
-      badge.style.display = 'inline';
-    } else {
-      badge.style.display = 'none';
-    }
-
-    if (!claims || claims.length === 0) {
-      listEl.innerHTML = '<p style="color:rgba(250,245,238,.5);font-style:italic;">No pending review claims.</p>';
+  async function loadSocialClaims() {
+    const list = document.getElementById('social-claims-list');
+    const { data, error } = await sb.from('loyalty_social_claims')
+      .select('id, month, proof, loyalty_members(name, email)')
+      .eq('status', 'pending').order('created_at');
+    list.replaceChildren();
+    if (error || !data?.length) {
+      list.textContent = error ? 'Couldn’t load tag claims.' : 'No pending tag claims.';
       return;
     }
-
-    listEl.innerHTML = claims.map(c => {
-      const member = c.loyalty_members || {};
-      return `<div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:14px 0;border-bottom:1px solid rgba(250,245,238,.08);flex-wrap:wrap;">
-        <div>
-          <div style="font-weight:600;color:rgba(250,245,238,.9);">${member.name || '—'}</div>
-          <div style="font-size:0.85rem;color:rgba(250,245,238,.5);">${member.email || '—'} &nbsp;·&nbsp; Submitted ${new Date(c.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div>
-          ${c.note ? `<div style="font-size:0.85rem;font-style:italic;color:rgba(250,245,238,.5);margin-top:4px;">"${c.note}"</div>` : ''}
-        </div>
-        <div style="display:flex;gap:0.5rem;">
-          <button class="btn btn-sm" style="background:var(--gold);color:#040d0a;font-weight:700;" onclick="approveReview('${c.id}','${c.member_id}',this)">Approve +250 pts</button>
-          <button class="btn btn-sm btn-secondary" onclick="rejectReview('${c.id}',this)">Reject</button>
-        </div>
-      </div>`;
-    }).join('');
-  }
-
-  async function approveReview(claimId, memberId, btn) {
-    btn.disabled = true; btn.textContent = 'Approving…';
-    // Award points
-    const { error: ptErr } = await sb.rpc('award_points', {
-      p_member_id: memberId, p_type: 'earn_review', p_points: 250,
-      p_desc: 'Google review bonus — approved by admin'
-    });
-    if (ptErr) { btn.textContent = 'Error'; showToast('Failed to award points: ' + ptErr.message, 'error'); return; }
-    // Update claim status
-    await sb.from('loyalty_review_claims').update({ status: 'approved', reviewed_at: new Date().toISOString() }).eq('id', claimId);
-    btn.closest('div[style*="border-bottom"]').remove();
-    showToast('250 points awarded!', 'success');
-    loadReviewClaims();
-  }
-
-  async function rejectReview(claimId, btn) {
-    btn.disabled = true; btn.textContent = 'Rejecting…';
-    await sb.from('loyalty_review_claims').update({ status: 'rejected', reviewed_at: new Date().toISOString() }).eq('id', claimId);
-    btn.closest('div[style*="border-bottom"]').remove();
-    showToast('Claim rejected.', 'info');
-    loadReviewClaims();
+    for (const claim of data) {
+      const item = document.createElement('div');
+      item.className = 'info-box';
+      const name = document.createElement('p');
+      name.textContent = [claim.loyalty_members?.name, claim.loyalty_members?.email, claim.month].filter(Boolean).join(' · ');
+      const proof = document.createElement('p');
+      proof.textContent = claim.proof;
+      item.append(name, proof);
+      for (const approve of [true, false]) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = approve ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+        button.textContent = approve ? 'Approve 500 points' : 'Reject';
+        button.onclick = async () => {
+          item.querySelectorAll('button').forEach(control => control.disabled = true);
+          const { error } = await sb.rpc('admin_review_social_claim', { p_id: claim.id, p_approve: approve });
+          if (error) toast(error.message, 'error');
+          else toast(approve ? '500 points awarded.' : 'Claim rejected.');
+          await loadSocialClaims();
+        };
+        item.append(button);
+      }
+      list.append(item);
+    }
   }
 
   document.getElementById('login-form').addEventListener('submit', async (e) => {
@@ -1013,7 +988,7 @@
     awardMember = member;
 
     const pts = parseInt(document.getElementById('award-points').value) || 0;
-    document.getElementById('award-preview-name').textContent = member.full_name || member.email;
+    document.getElementById('award-preview-name').textContent = member.name || member.email;
     document.getElementById('award-preview-tier').innerHTML = tierBadge(member.tier);
     document.getElementById('award-preview-balance').textContent = (member.points_balance || 0).toLocaleString();
     document.getElementById('award-preview-after').textContent = ((member.points_balance || 0) + pts).toLocaleString();
@@ -1040,15 +1015,16 @@
     const pts = parseInt(document.getElementById('award-points').value) || 0;
     if (pts <= 0) { toast('Points must be greater than 0.', 'error'); return; }
 
+    const purchaseType = document.getElementById('award-kind').value;
     const note = document.getElementById('award-note').value.trim() || 'Purchase';
     const orderRef = document.getElementById('award-ref').value.trim() || null;
     const dollarAmt = parseFloat(document.getElementById('award-amount').value) || 0;
     const orderAmtCents = dollarAmt > 0 ? Math.round(dollarAmt * 100) : null;
 
     setLoading(btn, true);
-    const { data, error } = await sb.rpc('award_points', {
+    const { data, error } = await sb.rpc('admin_award_loyalty_points', {
       p_member_id: awardMember.id,
-      p_type: 'earn_purchase',
+      p_type: purchaseType,
       p_points: pts,
       p_desc: note,
       p_order_ref: orderRef,
@@ -1061,8 +1037,7 @@
       return;
     }
 
-    const newBal = (awardMember.points_balance || 0) + pts;
-    toast(`Awarded ${pts.toLocaleString()} pts to ${awardMember.full_name || awardMember.email}. New balance: ${newBal.toLocaleString()} pts.`);
+    toast(`Points awarded to ${awardMember.name || awardMember.email}.`);
     resetAwardForm();
   });
 
@@ -1094,7 +1069,7 @@
     adjustMember = member;
     const pts = parseInt(document.getElementById('adjust-points').value) || 0;
 
-    document.getElementById('adjust-preview-name').textContent = member.full_name || member.email;
+    document.getElementById('adjust-preview-name').textContent = member.name || member.email;
     document.getElementById('adjust-preview-tier').innerHTML = tierBadge(member.tier);
     document.getElementById('adjust-preview-balance').textContent = (member.points_balance || 0).toLocaleString();
     document.getElementById('adjust-preview-after').textContent = ((member.points_balance || 0) + pts).toLocaleString();
@@ -1125,7 +1100,7 @@
     if (!reason) { toast('Reason is required.', 'error'); return; }
 
     setLoading(btn, true);
-    const { error } = await sb.rpc('award_points', {
+    const { error } = await sb.rpc('admin_award_loyalty_points', {
       p_member_id: adjustMember.id,
       p_type: 'admin_adjust',
       p_points: pts,
@@ -1142,7 +1117,7 @@
 
     const newBal = (adjustMember.points_balance || 0) + pts;
     const sign = pts > 0 ? '+' : '';
-    toast(`Applied ${sign}${pts.toLocaleString()} pts to ${adjustMember.full_name || adjustMember.email}. New balance: ~${newBal.toLocaleString()} pts.`);
+    toast(`Applied ${sign}${pts.toLocaleString()} pts to ${adjustMember.name || adjustMember.email}. New balance: ~${newBal.toLocaleString()} pts.`);
     resetAdjustForm();
   });
 
@@ -1168,7 +1143,7 @@
     // Step 2: find a pending referral for this member
     const { data: referral, error: rErr } = await sb
       .from('loyalty_referrals')
-      .select('*, referrer:referrer_id(id, full_name, email, points_balance)')
+      .select('*, referrer:referrer_id(id, name, email, points_balance)')
       .eq('referred_id', referred.id)
       .eq('status', 'pending')
       .maybeSingle();
@@ -1187,13 +1162,13 @@
 
     referralData = { referred, referral };
 
-    const referrerName = referral.referrer?.full_name || referral.referrer?.email || 'Unknown';
+    const referrerName = referral.referrer?.name || referral.referrer?.email || 'Unknown';
     const referrerBalance = referral.referrer?.points_balance || 0;
 
     document.getElementById('referral-preview-name').textContent =
-      `${referred.full_name || referred.email} was referred by ${referrerName}`;
+      `${referred.name || referred.email} was referred by ${referrerName}`;
     document.getElementById('referral-preview-info').innerHTML =
-      `Referrer current balance: <strong>${referrerBalance.toLocaleString()} pts</strong> &rarr; after: <strong>${(referrerBalance + 300).toLocaleString()} pts</strong>`;
+      `Referrer current balance: <strong>${referrerBalance.toLocaleString()} pts</strong> &rarr; after: <strong>${(referrerBalance + 500).toLocaleString()} pts</strong>`;
 
     document.getElementById('referral-preview').classList.add('visible');
     document.getElementById('referral-confirm-row').classList.add('visible');
@@ -1217,38 +1192,15 @@
 
     setLoading(btn, true);
 
-    // Update referral status to completed
-    const { error: upErr } = await sb
-      .from('loyalty_referrals')
-      .update({ status: 'completed', completed_at: new Date().toISOString() })
-      .eq('id', referral.id);
-
-    if (upErr) {
-      setLoading(btn, false);
-      toast('Error completing referral: ' + upErr.message, 'error');
-      return;
-    }
-
-    // Award 300 points to referrer
-    const referrerId = referral.referrer_id || referral.referrer?.id;
-    const { error: aErr } = await sb.rpc('award_points', {
-      p_member_id: referrerId,
-      p_type: 'referral_bonus',
-      p_points: 300,
-      p_desc: `Referral bonus — ${referred.full_name || referred.email} placed their first order`,
-      p_order_ref: null,
-      p_order_amt: null,
-    });
-
+    const { error } = await sb.rpc('admin_complete_g_list_referral', { p_id: referral.id });
     setLoading(btn, false);
-
-    if (aErr) {
-      toast('Referral marked complete but error awarding points: ' + aErr.message, 'error');
+    if (error) {
+      toast('Could not complete the referral: ' + error.message, 'error');
       return;
     }
 
-    const referrerName = referral.referrer?.full_name || referral.referrer?.email || 'Referrer';
-    toast(`Referral completed! Awarded 300 pts to ${referrerName}.`);
+    const referrerName = referral.referrer?.name || referral.referrer?.email || 'Referrer';
+    toast(`Referral completed! Awarded 500 pts to ${referrerName}.`);
     resetReferralForm();
   });
 
@@ -1289,7 +1241,7 @@
     statsEl.innerHTML = `
       <div class="md-stat">
         <div class="stat-label">Name</div>
-        <div class="stat-value" style="font-size:1.1rem;">${member.full_name || '—'}</div>
+        <div class="stat-value" id="search-member-name" style="font-size:1.1rem;"></div>
       </div>
       <div class="md-stat">
         <div class="stat-label">Tier</div>
@@ -1309,7 +1261,7 @@
       </div>
       <div class="md-stat">
         <div class="stat-label">Xmas Promo</div>
-        <div class="stat-value" style="font-size:1rem;">${member.xmas_promo_used ? '✓ Used' : '— Not used'}</div>
+        <div class="stat-value" style="font-size:1rem;">${member.xmas_promo ? 'Eligible' : 'Standard'}</div>
       </div>
       <div class="md-stat">
         <div class="stat-label">Joined</div>
@@ -1317,21 +1269,23 @@
       </div>
     `;
 
+    document.getElementById('search-member-name').textContent = member.name || '—';
+
     // Render transactions
     const tbody = document.getElementById('search-tx-body');
     if (tErr || !txns || txns.length === 0) {
       tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;opacity:0.5;padding:1rem;">No transactions found.</td></tr>`;
     } else {
-      tbody.innerHTML = txns.map(tx => {
-        const ptsClass = tx.points >= 0 ? 'pts-pos' : 'pts-neg';
-        const sign = tx.points >= 0 ? '+' : '';
-        return `<tr>
-          <td style="white-space:nowrap;">${fmtDate(tx.created_at)}</td>
-          <td>${txTypeName(tx.type)}</td>
-          <td class="${ptsClass}">${sign}${(tx.points || 0).toLocaleString()}</td>
-          <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${(tx.description || '').replace(/"/g,'&quot;')}">${tx.description || '—'}</td>
-        </tr>`;
-      }).join('');
+      tbody.replaceChildren();
+      for (const tx of txns) {
+        const row = tbody.insertRow();
+        row.insertCell().textContent = fmtDate(tx.created_at);
+        row.insertCell().textContent = txTypeName(tx.type);
+        const points = row.insertCell();
+        points.className = tx.points >= 0 ? 'pts-pos' : 'pts-neg';
+        points.textContent = (tx.points >= 0 ? '+' : '') + tx.points.toLocaleString();
+        row.insertCell().textContent = tx.description || '';
+      }
     }
 
     document.getElementById('search-result').classList.add('visible');
