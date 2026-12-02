@@ -663,8 +663,8 @@
     <div class="dash-section">
       <div class="dash-section-title"><span class="icon">💌</span> Refer a Friend</div>
       <p class="referral-explainer">
-        Share your personal link with friends. When they sign up and place their first order,
-        you both earn bonus points — a sweet deal for everyone.
+        Share your personal link with friends. You get <strong>100 pts</strong> the moment they sign up,
+        then <strong>500 pts</strong> when they place their first order. They get 100 pts just for joining.
       </p>
       <div class="referral-link-row">
         <div class="referral-link-box" id="referral-link-box">—</div>
@@ -760,8 +760,9 @@
     earn_signup:       'Welcome bonus',
     earn_birthday_entry: 'Birthday entered',
     earn_review:       'Review bonus',
-    earn_referral:     'Referral bonus',
-    earn_referred:     'Joined via friend',
+    earn_referral:        'Friend placed first order',
+    earn_referral_signup: 'Friend signed up with your link',
+    earn_referred:        'Joined via friend',
     redeem:            'Redeemed',
     admin_adjust:      'Adjustment',
   };
@@ -890,7 +891,7 @@
     document.getElementById('stat-member-since').textContent = fmtDate(member.created_at);
 
     // Referral bonus count
-    const refBonusTxns = (txns || []).filter(t => t.type === 'earn_referral');
+    const refBonusTxns = (txns || []).filter(t => t.type === 'earn_referral' || t.type === 'earn_referral_signup');
     document.getElementById('stat-referral-bonus').textContent = refBonusTxns.length;
 
     // Redeem
