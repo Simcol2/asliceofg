@@ -15,16 +15,44 @@ body.page-loyalty footer.he-footer{background:#071410;color:#faf5ee;border-top:1
 .he-footer p,.he-footer a{font-size:14px;line-height:1.65;color:#faf5ee}.he-footer a{text-decoration:none}.he-footer a:hover{text-decoration:underline;color:#e0c48a}.he-footer-grid>div:not(:first-child) a{display:block}.he-footer-bottom{max-width:1320px;margin:22px auto 0;padding-top:14px;border-top:1px solid #c9a96e66;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 body.page-loyalty { --he-body: Jost, Arial, sans-serif; font-family: var(--he-body); }
 .page-loyalty :focus-visible { outline: 3px solid #ad712a; outline-offset: 4px; }
-.page-loyalty .loyalty-hero { background: #08392c; color: #faf5ee; padding: clamp(48px,8vw,110px) 20px; }
+.page-loyalty .loyalty-hero { background: #f6eddf; color: #08392c; padding: clamp(48px,8vw,96px) 20px; }
 .page-loyalty .loyalty-hero h1,.page-loyalty .loyalty-section h2,.page-loyalty .loyalty-form-section h2,.page-loyalty .dash-greeting,.page-loyalty .admin-card h2 { font-family: "Playfair Display", Georgia, serif; }
-.page-loyalty .loyalty-hero h1 em { color: #e0c48a; }
+.page-loyalty .loyalty-hero h1 { color: #08392c; }
+.loyalty-customer .hero-subline {
+  position: relative;
+  color: #08392c;
+  margin: 0 auto 18px;
+  max-width: 52rem;
+  font: 600 clamp(1.7rem, 4.4vw, 3.5rem)/1.15 "Playfair Display", Georgia, serif;
+  text-wrap: balance;
+}
+.hero-subline strong { font-weight: inherit; }
+.hero-subline em { color: #8f1d2c; }
+.hero-subline span {
+  display: block;
+  margin-top: .4em;
+  font-size: .68em;
+  font-style: italic;
+}
 .loyalty-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:12px; margin:20px 0 0; }
-.loyalty-hero .he-btn-outline,.points-hero .he-btn-outline { color:#faf5ee; border-color:#e0c48a; }
-.loyalty-hero .he-btn-outline:hover,.points-hero .he-btn-outline:hover { color:#071410; }
-.loyalty-hero .hero-subline { color:#faf5ee; margin:16px auto; max-width:35rem; font-size:clamp(1.05rem,3vw,1.3rem); }
 .page-loyalty .loyalty-form-section,.page-loyalty .loyalty-already-in { scroll-margin-top:90px; }
 .page-loyalty .dashboard-wrap { background:#faf5ee; }
-.page-loyalty .dash-section,.page-loyalty .points-hero,.page-loyalty .stat-card { background:#08392c; color:#faf5ee; border:1px solid #c9a96e; }
+.page-loyalty .dash-section,.page-loyalty .stat-card {
+  background: #fffdf9;
+  color: #08392c;
+  border: 1px solid #dbc49c;
+}
+.page-loyalty .points-hero {
+  background: #f6eddf;
+  color: #08392c;
+  border: 1px solid #b89555;
+}
+.page-loyalty .points-big { color: #08392c; font-family: "Playfair Display", Georgia, serif; }
+.loyalty-customer .loyalty-actions { position: relative; }
+.loyalty-customer .lform-group input { background: #fffdf9; border-color: #b89555; }
+.loyalty-customer .lform-group input:focus { background: #fffdf9; }
+.loyalty-customer .referral-link-box,.loyalty-customer .input-gold { border-color: #b89555; }
+.loyalty-customer .bday-form .btn-gold { background: #08392c; color: #faf5ee; }
 .page-loyalty .dash-greeting { color:#071410; }
 .page-loyalty .dash-section:target { scroll-margin-top:90px; }
 .page-loyalty .dashboard-wrap { padding-bottom:24px; }
@@ -42,7 +70,7 @@ body.page-loyalty { --he-body: Jost, Arial, sans-serif; font-family: var(--he-bo
 }
 @media(max-width:380px) {.he-footer-grid {grid-template-columns:1fr}}
 .page-loyalty [hidden] { display:none !important; }
-.page-loyalty .dash-section a:not(.he-btn),.page-loyalty .earn-table a { color:#f4d6a0; text-decoration:underline; }
+.page-loyalty .dash-section a:not(.he-btn),.page-loyalty .earn-table a { color:#825621; text-decoration:underline; }
 .page-loyalty .loyalty-hero:before,.page-loyalty .loyalty-hero:after { pointer-events:none; }
 .page-loyalty button.forgot-link { background:none; border:0; padding:0; cursor:pointer; }
 #recovery-form { max-width:380px; margin:24px auto 0; }
