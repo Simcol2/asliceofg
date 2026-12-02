@@ -535,8 +535,10 @@
       .stats-row .stat-card:last-child { grid-column: auto; }
     }
   </style>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/loyalty.css?v=1">
 </head>
-<body>
+<body class="page-loyalty">
 
 <!-- Loading overlay -->
 <div class="loading-overlay" id="loading-overlay">
@@ -545,23 +547,44 @@
 </div>
 
 <!-- Toast container -->
-<div id="toast-container"></div>
+<div id="toast-container" role="status"></div>
 
 <!-- Navigation -->
-<nav class="main-nav" id="main-nav">
-  <a href="index.html" class="nav-logo">A Slice of G</a>
-  <button class="nav-toggle" id="nav-toggle" aria-label="Open menu">☰</button>
-  <ul class="nav-links" id="nav-links">
-    <li><a href="shop.html">Desserts</a></li>
-    <li><a href="catering.html">Catering</a></li>
-    <li><a href="events.html">Events</a></li>
-    <li><a href="gifting.html">Gifting</a></li>
-    <li><a href="about.html">About</a></li>
-    <li><a href="loyalty.html">G List</a></li>
-    <li><a href="contact.html">Contact</a></li>
-  </ul>
-</nav>
+<nav>
+    <a href="index.html" class="nav-logo" aria-label="A Slice of G home">A Slice of <em>G</em></a>
+    <ul class="nav-links">
+      <li><a href="shop.html">Shop</a></li>
+      <li><a href="/events">Events</a></li>
 
+      <li><a href="about.html">About</a></li>
+      <li><a href="/past-events">Past Events</a></li>
+      <li><a href="loyalty.html">G List</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <div class="nav-right">
+      <a href="catering.html" class="nav-cta">Catering</a>
+      <a class="nav-cta" href="/loyalty-dashboard.html">My account</a>
+    </div>
+    <button class="nav-hamburger" id="nav-hamburger" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <div class="nav-mobile-menu" id="nav-mobile-menu" role="dialog" aria-modal="true" aria-label="Navigation menu">
+    <button class="nav-mobile-close" id="nav-mobile-close" aria-label="Close menu"><span aria-hidden="true">&times;</span></button>
+    <a href="shop.html">Desserts</a>
+    <a href="catering.html">Catering</a>
+    <a href="/events">Events</a>
+
+    <a href="about.html">About</a>
+    <a href="https://www.instagram.com/_sliceofg/" target="_blank">Instagram</a>
+    <a href="/past-events">Past Events</a>
+    <a href="loyalty.html">G List</a>
+    <a href="contact.html">Contact</a>
+    <a href="catering.html" class="nav-mobile-cta">View Catering</a>
+  </div>
+
+<p class="loyalty-account-error" id="loyalty-account-error" hidden role="alert">We couldn’t load your G List account. Refresh to try again, or <a href="mailto:simone.cole2@gmail.com">email us for help</a>.</p>
 <!-- Dashboard -->
 <div class="dashboard-wrap" id="dashboard-wrap" style="display:none;">
   <div class="dash-inner">
@@ -570,12 +593,13 @@
     <h1 class="dash-greeting" id="dash-greeting">Welcome back!</h1>
 
     <!-- Points hero -->
-    <div class="points-hero">
-      <div class="points-unit">Your Points Balance</div>
+    <div class="points-hero" id="points">
+      <div class="points-unit">Points available to spend</div>
       <div class="points-big" id="hero-balance">—</div>
       <div class="points-dollar" id="hero-dollar">≈ $— in rewards</div>
       <div>
-        <span class="tier-badge member" id="tier-badge">Member</span>
+        <div class="points-unit">Relationship Status</div>
+        <span class="tier-badge member" id="tier-badge">Testing the Waters</span>
       </div>
       <div class="tier-progress-wrap" id="tier-progress-wrap">
         <div class="tier-progress-label">
@@ -586,6 +610,12 @@
           <div class="tier-bar-fill" id="tier-bar-fill" style="width:0%"></div>
         </div>
       </div>
+    </div>
+
+    <div class="loyalty-actions" style="margin:0 0 24px">
+      <button class="he-btn he-btn-green" id="btn-copy-referral-quick" type="button" disabled>Copy my invite link</button>
+      <a class="he-btn he-btn-outline" href="#rewards">See rewards</a>
+      <a class="he-btn he-btn-outline" href="#birthday">Birthday reward</a>
     </div>
 
     <!-- Quick stats -->
@@ -604,39 +634,19 @@
       </div>
     </div>
 
-    <!-- Redeem Points -->
-    <div class="dash-section">
-      <div class="dash-section-title"><span class="icon">🎁</span> Redeem Points</div>
-      <p class="redeem-explainer">
-        Trade your points for discount codes to use on any order. Every 100 points = $1 off.
-        Codes are generated instantly and never expire.
-      </p>
-      <div class="redeem-controls">
-        <div class="redeem-select-wrap">
-          <label for="redeem-select">Points to redeem</label>
-          <select class="redeem-select" id="redeem-select">
-            <option value="">— select amount —</option>
-          </select>
-        </div>
-        <div class="redeem-value-display" id="redeem-value-display"></div>
-      </div>
-      <button class="btn-gold" id="btn-redeem" disabled>Generate Discount Code</button>
-      <div class="code-reveal" id="code-reveal">
-        <div class="code-reveal-label">Your discount code</div>
-        <div class="code-reveal-row">
-          <span class="code-text" id="code-text"></span>
-          <button class="btn-outline" id="btn-copy-code">Copy Code</button>
-        </div>
-      </div>
-      <div class="redeem-error" id="redeem-error"></div>
-    </div>
+    <section class="dash-section" id="rewards" aria-labelledby="rewards-heading">
+      <h2 class="dash-section-title" id="rewards-heading">Your rewards</h2>
+      <p class="redeem-explainer" id="redeem-summary"></p>
+      <p class="redeem-explainer">For the beta, <a href="mailto:simone.cole2@gmail.com?subject=G%20List%20reward">email us before ordering</a> to use your points. We’ll confirm your discount with you.</p>
+      <a class="he-btn he-btn-gold" href="/shop.html">Shop treats</a>
+    </section>
 
     <!-- Birthday -->
-    <div class="dash-section">
-      <div class="dash-section-title"><span class="icon">🎂</span> Birthday Reward</div>
+    <div class="dash-section" id="birthday">
+      <div class="dash-section-title">Birthday Reward</div>
       <div id="birthday-set-view" style="display:none;">
         <div class="birthday-set">
-          <span class="bday-check">✅</span>
+
           <div>
             <span id="bday-display"></span>
             <span class="bday-earned">+100 birthday points earned!</span>
@@ -645,8 +655,7 @@
       </div>
       <div id="birthday-form-view" style="display:none;">
         <p class="redeem-explainer">
-          Add your birthday and earn 100 bonus points — plus we'll make sure you're celebrated
-          with a little something special each year.
+          Add your birthday and earn 100 bonus points.
         </p>
         <form class="bday-form" id="bday-form" novalidate>
           <div class="bday-form-group">
@@ -655,20 +664,20 @@
           </div>
           <button type="submit" class="btn-gold" id="btn-save-bday">Save Birthday</button>
         </form>
-        <p class="bday-note">Your birth year is not required — feel free to enter January 1st of any year as a placeholder.</p>
+        <p class="bday-note">Use your actual birthday so we can celebrate on the right day.</p>
       </div>
     </div>
 
     <!-- Referral -->
-    <div class="dash-section">
-      <div class="dash-section-title"><span class="icon">💌</span> Refer a Friend</div>
+    <div class="dash-section" id="referral">
+      <div class="dash-section-title">Refer a Friend</div>
       <p class="referral-explainer">
         Share your personal link with friends. You get <strong>100 pts</strong> the moment they sign up,
         then <strong>500 pts</strong> when they place their first order. They get 100 pts just for joining.
       </p>
       <div class="referral-link-row">
-        <div class="referral-link-box" id="referral-link-box">—</div>
-        <button class="btn-outline" id="btn-copy-referral">Copy Link</button>
+        <input class="referral-link-box" id="referral-link-box" aria-label="Your personal invite link" readonly>
+        <button class="btn-outline" id="btn-copy-referral" type="button" disabled>Copy my invite link</button>
       </div>
       <div class="referral-stats" id="referral-stats">
         <span class="referral-stat">Referrals: <strong id="ref-count">—</strong></span>
@@ -676,46 +685,22 @@
       </div>
     </div>
 
-    <!-- Leave a Review -->
-    <div class="dash-section" id="review-section">
-      <div class="dash-section-title"><span class="icon">⭐</span> Leave a Review — Earn 250 pts</div>
-      <!-- State: not yet claimed -->
-      <div id="review-claim-view">
-        <p style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:rgba(250,245,238,.7);margin-bottom:1.2rem;line-height:1.6;">
-          Love what you got? Leave us a Google review and earn <strong style="color:var(--gold-light);">250 points</strong>.<br>
-          Click below to open Google, leave your review, then come back and submit your claim. We'll verify it and add your points within 24 hours.
-        </p>
-        <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center;">
-          <a id="btn-go-review" href="https://g.page/r/YOUR_GOOGLE_PLACE_ID/review" target="_blank" rel="noopener"
-            style="display:inline-block;padding:12px 28px;background:var(--gold);color:#040d0a;font-family:'Jost',sans-serif;font-size:0.7rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;text-decoration:none;transition:background 0.2s;">
-            Leave a Google Review →
-          </a>
-          <button id="btn-submit-review-claim" class="btn-outline" style="opacity:0.5;cursor:not-allowed;" disabled>
-            I Left a Review — Claim 250 pts
-          </button>
+    <section class="dash-section" id="social" aria-labelledby="social-heading">
+      <h2 class="dash-section-title" id="social-heading">Tag us for 500 points</h2>
+      <p class="redeem-explainer">Share A Slice of G and tag <a href="https://www.instagram.com/_sliceofg/" target="_blank" rel="noopener">@_sliceofg</a>. Submit the link below. For a Story or a private post, <a href="mailto:simone.cole2@gmail.com?subject=G%20List%20tag%20proof">email us a screenshot</a> and enter your handle and platform below so we can match it. One reward per member per calendar month.</p>
+      <form id="social-claim-form">
+        <div class="loyalty-proof">
+          <label for="social-proof">Post link or handle and platform</label>
+          <input class="input-gold" id="social-proof" required maxlength="500">
         </div>
-        <p id="review-unlock-hint" style="font-family:'Cormorant Garamond',serif;font-size:0.85rem;font-style:italic;color:rgba(250,245,238,.4);margin-top:0.75rem;">
-          The claim button unlocks after you click "Leave a Google Review."
-        </p>
-        <p id="review-status-msg" style="font-family:'Cormorant Garamond',serif;font-size:1rem;margin-top:0.75rem;min-height:1.2rem;"></p>
-      </div>
-      <!-- State: pending approval -->
-      <div id="review-pending-view" style="display:none;">
-        <p style="font-family:'Cormorant Garamond',serif;font-size:1.05rem;color:rgba(250,245,238,.75);line-height:1.6;">
-          Your review claim is <strong style="color:var(--gold-light);">pending approval.</strong> We'll verify it on Google and add your 250 points within 24 hours. Thanks!
-        </p>
-      </div>
-      <!-- State: already earned -->
-      <div id="review-done-view" style="display:none;">
-        <p style="font-family:'Cormorant Garamond',serif;font-size:1.05rem;color:rgba(250,245,238,.75);line-height:1.6;">
-          ✓ You've earned your review bonus. Thank you for the love!
-        </p>
-      </div>
-    </div>
+        <button class="he-btn he-btn-gold" id="submit-social-claim" type="submit">Submit for 500 points</button>
+      </form>
+      <p class="loyalty-status" id="social-claim-status" role="status"></p>
+    </section>
 
     <!-- Transaction History -->
     <div class="dash-section">
-      <div class="dash-section-title"><span class="icon">📋</span> Transaction History</div>
+      <div class="dash-section-title">Transaction History</div>
       <div class="tx-table-wrap">
         <table class="tx-table" id="tx-table">
           <thead>
@@ -738,12 +723,18 @@
 
   </div>
 
-  <!-- Footer -->
-  <footer class="dash-footer">
-    © 2024 A Slice of G · <a href="mailto:simone.cole2@gmail.com" style="color:inherit;text-decoration:none;">simone.cole2@gmail.com</a>
-  </footer>
 </div><!-- /dashboard-wrap -->
+<footer class="he-footer">
+    <div class="he-footer-grid">
+      <div><div class="he-footer-brand">A Slice of <em>G</em></div><p>Every cake is her. Every slice is for you.<br>Made with rum and love.</p></div>
+      <div><h2>Shop</h2><a href="shop.html">All treats</a><a href="shop.html">Golden Rum Cake</a><a href="product.html?id=CIKFR3DS7ZKQQI4HPOSYIRSP">Rum Rings</a><a href="product.html?id=JUKYB5G5FCEZQEAU2V7FXM5J">Gramma Cookies</a></div>
+      <div><h2>More</h2><a href="about.html">The Story</a><a href="/events">Events</a><a href="catering.html">Corporate gifting &amp; catering</a><a href="/past-events">Past events</a><a href="loyalty.html">G List</a><a href="contact.html">Contact</a></div>
+      <div><h2>Stay in the sweetness</h2><p>Follow us for new treats and seasonal collections.</p><a href="https://www.instagram.com/_sliceofg/" target="_blank" rel="noopener noreferrer">@_sliceofg</a><a href="mailto:simone.cole2@gmail.com">simone.cole2@gmail.com</a></div>
+    </div>
+    <div class="he-footer-bottom"><p>© 2026 A Slice of G</p><p><a href="/terms.html">Terms &amp; Refunds</a> · <a href="/accessibility.html">Accessibility &amp; Inclusion</a></p></div>
+  </footer>
 
+<script src="/js/nav.js?v=2"></script>
 <script>
   // ── Supabase init ──
   const { createClient } = supabase;
@@ -763,32 +754,22 @@
     setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .3s'; setTimeout(() => t.remove(), 320); }, duration);
   }
 
-  // ── Copy helper ──
-  function copyText(text, label) {
-    navigator.clipboard.writeText(text).then(() => {
-      showToast(label + ' copied!', 'success');
-    }).catch(() => {
-      showToast('Could not copy — please copy manually.', 'error');
-    });
-  }
-
   // ── Tier helpers ──
   function tierLabel(tier) {
-    if (tier === 'insider') return 'Rum Cake Insider';
-    if (tier === 'gold')    return 'Gold';
-    return 'Member';
+    if (tier === 'insider') return 'It’s a Situationship';
+    if (tier === 'gold') return 'Marriage Material';
+    return 'Testing the Waters';
   }
-  function tierProgress(balance, tier) {
-    if (tier === 'gold') return { pct: 100, label: 'Max Tier', right: 'Gold ✦' };
-    if (tier === 'insider') {
-      const pct = Math.min(100, Math.round((balance / 5000) * 100));
-      const remaining = Math.max(0, 5000 - balance);
-      return { pct, label: 'Progress to Gold', right: remaining > 0 ? remaining.toLocaleString() + ' pts to Gold' : 'Gold unlocked!' };
-    }
-    // member → insider at 1000
-    const pct = Math.min(100, Math.round((balance / 1000) * 100));
-    const remaining = Math.max(0, 1000 - balance);
-    return { pct, label: 'Progress to Rum Cake Insider', right: remaining > 0 ? remaining.toLocaleString() + ' pts to Insider' : 'Insider unlocked!' };
+
+  function tierProgress(total, tier) {
+    if (tier === 'gold') return { pct: 100, label: 'Top status', right: 'Marriage Material' };
+    const limit = tier === 'insider' ? 5000 : 1000;
+    const next = tierLabel(tier === 'insider' ? 'gold' : 'insider');
+    return {
+      pct: Math.min(100, Math.round(total / limit * 100)),
+      label: 'Next: ' + next,
+      right: Math.max(0, limit - total).toLocaleString() + ' lifetime points to go',
+    };
   }
 
   // ── Friendly type labels ──
@@ -797,6 +778,8 @@
     earn_signup:       'Welcome bonus',
     earn_birthday_entry: 'Birthday entered',
     earn_review:       'Review bonus',
+    earn_social:       'Tagged social post',
+    earn_gift_card:    'Gift-card purchase',
     earn_referral:        'Friend placed first order',
     earn_referral_signup: 'Friend signed up with your link',
     earn_referred:        'Joined via friend',
@@ -821,27 +804,6 @@
     return month + ' ' + day;
   }
 
-  // ── Build redeem dropdown ──
-  function buildRedeemSelect(balance, xmasPromo) {
-    const select = document.getElementById('redeem-select');
-    const minPts = xmasPromo ? 500 : 1000;
-    const maxPts = Math.floor(balance / 500) * 500;
-    select.innerHTML = '<option value="">— select amount —</option>';
-    if (maxPts < minPts) {
-      const opt = document.createElement('option');
-      opt.disabled = true;
-      opt.textContent = 'Need at least ' + minPts.toLocaleString() + ' pts';
-      select.appendChild(opt);
-      return;
-    }
-    for (let p = minPts; p <= maxPts; p += 500) {
-      const opt = document.createElement('option');
-      opt.value = p;
-      opt.textContent = p.toLocaleString() + ' pts = $' + (p / 100).toFixed(0) + ' off';
-      select.appendChild(opt);
-    }
-  }
-
   // ── Render transactions ──
   function renderTransactions(txns) {
     const tbody = document.getElementById('tx-tbody');
@@ -858,33 +820,39 @@
       const ptsText = (isPositive ? '+' : '') + (tx.points || 0).toLocaleString();
       const ptsClass = isPositive ? 'positive' : 'negative';
       const label = TX_LABELS[tx.type] || (tx.description || tx.type);
-      tr.innerHTML =
-        '<td style="white-space:nowrap;">' + fmtDate(tx.created_at) + '</td>' +
-        '<td>' + label + '</td>' +
-        '<td style="text-align:right;" class="tx-pts ' + ptsClass + '">' + ptsText + '</td>';
+      tr.insertCell().textContent = fmtDate(tx.created_at);
+      tr.insertCell().textContent = label;
+      const pointsCell = tr.insertCell();
+      pointsCell.className = 'tx-pts ' + ptsClass;
+      pointsCell.textContent = ptsText;
       tbody.appendChild(tr);
     });
   }
 
   // ── Main init ──
   async function init() {
-    const { data: { session }, error: sessErr } = await sb.auth.getSession();
+    const { data: { session }, error: sessionError } = await sb.auth.getSession();
+    if (sessionError) throw sessionError;
     if (!session) {
-      window.location.href = 'loyalty.html';
+      const destinations = new Set(['referral', 'rewards', 'birthday', 'points']);
+      const target = window.location.hash.slice(1);
+      const next = destinations.has(target) ? '&next=' + target : '';
+      window.location.replace('/loyalty.html?mode=login' + next + '#auth-form-section');
       return;
     }
 
-    // Load member row
-    const { data: member, error: memberErr } = await sb
-      .from('loyalty_members')
-      .select('*')
-      .eq('auth_user_id', session.user.id)
-      .single();
-
-    if (memberErr || !member) {
-      window.location.href = 'loyalty.html';
-      return;
+    const { data: signup, error: signupError } = await sb.rpc('complete_loyalty_signup', {
+      p_name: session.user.user_metadata.name || 'Member',
+      p_phone: session.user.user_metadata.loyalty_phone || null,
+      p_ref_code: session.user.user_metadata.loyalty_referral || null,
+    });
+    if (signupError || !(signup?.startsWith('ok:') || signup === 'error:already_completed')) {
+      throw signupError || new Error('Could not finish signup');
     }
+
+    const { data: member, error: memberError } = await sb.from('loyalty_members')
+      .select('*').eq('auth_user_id', session.user.id).single();
+    if (memberError) throw memberError;
 
     // Load transactions
     const { data: txns } = await sb
@@ -918,7 +886,7 @@
     tierEl.className = 'tier-badge ' + tier;
 
     // Progress bar
-    const prog = tierProgress(balance, tier);
+    const prog = tierProgress(member.total_points_earned || 0, tier);
     document.getElementById('tier-progress-label-left').textContent = prog.label;
     document.getElementById('tier-progress-label-right').textContent = prog.right;
     document.getElementById('tier-bar-fill').style.width = prog.pct + '%';
@@ -932,19 +900,21 @@
     document.getElementById('stat-referral-bonus').textContent = refBonusTxns.length;
 
     // Redeem
-    buildRedeemSelect(balance, member.xmas_promo);
+    const minPoints = member.xmas_promo ? 500 : 1000;
+    document.getElementById('redeem-summary').textContent =
+      'Every 500 points is worth $5. Your first reward starts at ' + minPoints.toLocaleString() + ' points.';
 
     // Birthday
-    if (member.birthday) {
-      document.getElementById('bday-display').textContent = fmtBirthday(member.birthday);
-      document.getElementById('birthday-set-view').style.display = 'block';
-    } else {
-      document.getElementById('birthday-form-view').style.display = 'block';
-    }
+    document.getElementById('birthday-form-view').style.display = member.birthday ? 'none' : 'block';
+    document.getElementById('birthday-set-view').style.display = member.birthday ? 'block' : 'none';
+    if (member.birthday) document.getElementById('bday-display').textContent = fmtBirthday(member.birthday);
 
     // Referral
-    const refLink = 'https://www.asliceofg.com/loyalty.html?ref=' + (member.referral_code || '');
-    document.getElementById('referral-link-box').textContent = refLink;
+    const inviteUrl = new URL('/loyalty.html', location.origin);
+    if (member.referral_code) inviteUrl.searchParams.set('ref', member.referral_code);
+    document.getElementById('referral-link-box').value = member.referral_code ? inviteUrl.href : '';
+    document.getElementById('btn-copy-referral').disabled = !member.referral_code;
+    document.getElementById('btn-copy-referral-quick').disabled = !member.referral_code;
     const totalRefs = referrals ? referrals.length : 0;
     const completedRefs = referrals ? referrals.filter(r => r.status === 'completed').length : 0;
     document.getElementById('ref-count').textContent = totalRefs;
@@ -953,80 +923,15 @@
     // Transactions
     renderTransactions(txns);
 
-    // Store member for event handlers
-    window._member = member;
-    window._balance = balance;
-    initReviewSection();
+    await loadSocialStatus();
 
-    // Show dashboard
-    document.getElementById('dashboard-wrap').style.display = 'block';
-    const overlay = document.getElementById('loading-overlay');
-    overlay.classList.add('hidden');
-    setTimeout(() => overlay.style.display = 'none', 450);
+    const dashboard = document.getElementById('dashboard-wrap');
+    const firstRender = dashboard.style.display === 'none';
+    dashboard.style.display = 'block';
+    document.getElementById('loading-overlay').hidden = true;
+    if (firstRender) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }
 
-  // ── Redeem controls ──
-  document.getElementById('redeem-select').addEventListener('change', function () {
-    const pts = parseInt(this.value, 10);
-    const display = document.getElementById('redeem-value-display');
-    const btn = document.getElementById('btn-redeem');
-    if (!pts) {
-      display.textContent = '';
-      btn.disabled = true;
-      return;
-    }
-    display.textContent = pts.toLocaleString() + ' pts = $' + (pts / 100).toFixed(0) + ' off';
-    btn.disabled = false;
-  });
-
-  document.getElementById('btn-redeem').addEventListener('click', async function () {
-    const pts = parseInt(document.getElementById('redeem-select').value, 10);
-    if (!pts || !window._member) return;
-
-    this.disabled = true;
-    this.textContent = 'Generating…';
-    document.getElementById('code-reveal').classList.remove('visible');
-    document.getElementById('redeem-error').classList.remove('visible');
-
-    const { data, error } = await sb.rpc('redeem_points', {
-      p_member_id: window._member.id,
-      p_points: pts
-    });
-
-    this.disabled = false;
-    this.textContent = 'Generate Discount Code';
-
-    if (error || !data || data.startsWith('error:')) {
-      const msg = data ? data.replace('error:', '') : (error?.message || 'Something went wrong. Please try again.');
-      const errEl = document.getElementById('redeem-error');
-      errEl.textContent = msg;
-      errEl.classList.add('visible');
-      showToast('Could not generate code: ' + msg, 'error');
-      return;
-    }
-
-    // Success: data = 'ok:G-XXXXXXXX'
-    const code = data.replace('ok:', '');
-    document.getElementById('code-text').textContent = code;
-    document.getElementById('code-reveal').classList.add('visible');
-    showToast('Code generated! Use it at checkout.', 'success');
-
-    // Update displayed balance
-    window._balance = Math.max(0, (window._balance || 0) - pts);
-    document.getElementById('hero-balance').textContent = window._balance.toLocaleString();
-    document.getElementById('hero-dollar').textContent = '≈ $' + (window._balance / 100).toFixed(2) + ' in rewards';
-    buildRedeemSelect(window._balance, window._member.xmas_promo);
-    document.getElementById('redeem-select').value = '';
-    document.getElementById('redeem-value-display').textContent = '';
-    document.getElementById('btn-redeem').disabled = true;
-  });
-
-  document.getElementById('btn-copy-code').addEventListener('click', function () {
-    const code = document.getElementById('code-text').textContent;
-    copyText(code, 'Code');
-  });
-
-  // ── Birthday form ──
   document.getElementById('bday-form').addEventListener('submit', async function (e) {
     e.preventDefault();
     const dateVal = document.getElementById('bday-input').value;
@@ -1051,88 +956,52 @@
       return;
     }
 
-    // Success
-    document.getElementById('birthday-form-view').style.display = 'none';
-    document.getElementById('bday-display').textContent = fmtBirthday(dateVal);
-    document.getElementById('birthday-set-view').style.display = 'block';
-    showToast('+100 birthday points added to your account!', 'success', 6000);
-
-    // Update balance display
-    window._balance = (window._balance || 0) + 100;
-    document.getElementById('hero-balance').textContent = window._balance.toLocaleString();
-    document.getElementById('hero-dollar').textContent = '≈ $' + (window._balance / 100).toFixed(2) + ' in rewards';
+    try {
+      await init();
+      showToast('Birthday saved. Your points balance is up to date.', 'success');
+    } catch {
+      showToast('Birthday saved. Refresh to see your updated balance.', 'info');
+    }
   });
 
-  // ── Referral copy ──
-  document.getElementById('btn-copy-referral').addEventListener('click', function () {
-    const link = document.getElementById('referral-link-box').textContent;
-    copyText(link, 'Referral link');
-  });
-
-  // ── Review claim (called after member data loads) ──
-  async function initReviewSection() {
-    // Check if already earned review points
-    const { data: txns } = await sb
-      .from('loyalty_transactions')
-      .select('id')
-      .eq('member_id', window._member.id)
-      .eq('type', 'earn_review')
-      .limit(1);
-
-    if (txns && txns.length > 0) {
-      document.getElementById('review-claim-view').style.display = 'none';
-      document.getElementById('review-done-view').style.display = 'block';
-      return;
-    }
-
-    // Check if claim already submitted
-    const { data: claim } = await sb
-      .from('loyalty_review_claims')
-      .select('id,status')
-      .eq('member_id', window._member.id)
-      .maybeSingle();
-
-    if (claim) {
-      document.getElementById('review-claim-view').style.display = 'none';
-      document.getElementById('review-pending-view').style.display = 'block';
-      return;
-    }
-
-    // Unlock claim button after clicking the review link
-    document.getElementById('btn-go-review').addEventListener('click', function () {
-      setTimeout(function () {
-        const btn = document.getElementById('btn-submit-review-claim');
-        btn.disabled = false;
-        btn.style.opacity = '1';
-        btn.style.cursor = 'pointer';
-        document.getElementById('review-unlock-hint').style.display = 'none';
-      }, 2000);
+  const copyInviteLink = () => {
+    const input = document.getElementById('referral-link-box');
+    if (!input.value) return;
+    (navigator.clipboard?.writeText(input.value) || Promise.reject()).then(() => showToast('Invite link copied!', 'success')).catch(() => {
+      input.scrollIntoView({ block: 'center' });
+      input.focus();
+      input.select();
+      showToast('Your invite link is selected. Copy it to share.', 'info');
     });
+  };
+  document.getElementById('btn-copy-referral').onclick = copyInviteLink;
+  document.getElementById('btn-copy-referral-quick').onclick = copyInviteLink;
 
-    document.getElementById('btn-submit-review-claim').addEventListener('click', async function () {
-      this.disabled = true;
-      this.textContent = 'Submitting…';
-      const statusEl = document.getElementById('review-status-msg');
-
-      const { data, error } = await sb.rpc('submit_review_claim');
-      if (error || (data && data.startsWith('error:'))) {
-        const code = data ? data.replace('error:', '') : 'unknown';
-        const msgs = {
-          already_submitted: 'Your claim is already submitted — we'll review it soon.',
-          already_awarded:   'You've already earned your review bonus!',
-        };
-        statusEl.textContent = msgs[code] || 'Something went wrong. Try again.';
-        statusEl.style.color = '#e07070';
-        this.disabled = false;
-        this.textContent = 'I Left a Review — Claim 250 pts';
-        return;
-      }
-
-      document.getElementById('review-claim-view').style.display = 'none';
-      document.getElementById('review-pending-view').style.display = 'block';
-      showToast("Claim submitted! We'll verify and add your points within 24 hours.", 'success', 7000);
-    });
+  async function loadSocialStatus() {
+    const { data, error } = await sb.rpc('my_social_claim_status');
+    const status = document.getElementById('social-claim-status');
+    document.getElementById('social-claim-form').hidden = Boolean(error || data === 'pending' || data === 'approved');
+    status.textContent = error ? 'We couldn’t load tag rewards. Refresh to try again.' : {
+      pending: 'Your post is waiting for approval.',
+      approved: 'You earned your 500 tag points this month.',
+      rejected: 'We couldn’t verify that post. You can submit again.',
+    }[data] || '';
   }
+
+  document.getElementById('social-claim-form').onsubmit = async event => {
+    event.preventDefault();
+    const button = document.getElementById('submit-social-claim');
+    button.disabled = true;
+    const { data, error } = await sb.rpc('submit_social_claim', {
+      p_proof: document.getElementById('social-proof').value.trim(),
+    });
+    button.disabled = false;
+    if (error || !['pending', 'approved'].includes(data)) {
+      document.getElementById('social-claim-status').textContent = 'We couldn’t submit your claim. Check your proof and try again.';
+      return;
+    }
+    await loadSocialStatus();
+  };
 
   // ── Sign out ──
   document.getElementById('btn-signout').addEventListener('click', async function () {
@@ -1142,22 +1011,10 @@
     window.location.href = 'loyalty.html';
   });
 
-  // ── Nav toggle ──
-  (function () {
-    const toggle = document.getElementById('nav-toggle');
-    const links  = document.getElementById('nav-links');
-    if (!toggle || !links) return;
-    toggle.addEventListener('click', function () {
-      const open = links.classList.toggle('open');
-      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-      toggle.textContent = open ? '✕' : '☰';
-    });
-  })();
-
-  // ── Boot ──
-  init().catch(err => {
-    console.error('Dashboard init error:', err);
-    window.location.href = 'loyalty.html';
+  init().catch(error => {
+    console.error('Dashboard load failed:', error);
+    document.getElementById('loading-overlay').hidden = true;
+    document.getElementById('loyalty-account-error').hidden = false;
   });
 </script>
 </body>

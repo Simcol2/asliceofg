@@ -468,22 +468,25 @@
       .loyalty-section-inner::before { display: none; }
     }
   </style>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/loyalty.css?v=1">
 </head>
 <body class="page-loyalty">
 
   <nav>
-    <a href="index.html" class="nav-logo">A Slice of G</a>
+    <a href="index.html" class="nav-logo" aria-label="A Slice of G home">A Slice of <em>G</em></a>
     <ul class="nav-links">
-      <li><a href="shop.html">Desserts</a></li>
-      <li><a href="catering.html">Catering</a></li>
-      <li><a href="events.html">Events</a></li>
-      <li><a href="gifting.html">Gifting</a></li>
+      <li><a href="shop.html">Shop</a></li>
+      <li><a href="/events">Events</a></li>
+
       <li><a href="about.html">About</a></li>
-      <li><a href="loyalty.html" class="active">G List</a></li>
+      <li><a href="/past-events">Past Events</a></li>
+      <li><a href="loyalty.html">G List</a></li>
       <li><a href="contact.html">Contact</a></li>
     </ul>
     <div class="nav-right">
-      <a href="shop.html" class="nav-cta">Desserts</a>
+      <a href="catering.html" class="nav-cta">Catering</a>
+      <a class="nav-cta" href="/loyalty-dashboard.html">My account</a>
     </div>
     <button class="nav-hamburger" id="nav-hamburger" aria-label="Open menu" aria-expanded="false">
       <span></span><span></span><span></span>
@@ -494,24 +497,32 @@
     <button class="nav-mobile-close" id="nav-mobile-close" aria-label="Close menu"><span aria-hidden="true">&times;</span></button>
     <a href="shop.html">Desserts</a>
     <a href="catering.html">Catering</a>
-    <a href="events.html">Events</a>
-    <a href="gifting.html">Gifting</a>
+    <a href="/events">Events</a>
+
     <a href="about.html">About</a>
-    <a href="loyalty.html" class="active">G List</a>
+    <a href="https://www.instagram.com/_sliceofg/" target="_blank">Instagram</a>
+    <a href="/past-events">Past Events</a>
+    <a href="loyalty.html">G List</a>
     <a href="contact.html">Contact</a>
+    <a href="catering.html" class="nav-mobile-cta">View Catering</a>
   </div>
 
   <!-- Christmas Promo Banner -->
   <div class="promo-banner" id="promo-banner">
     <span class="promo-tag">Limited Time</span>
-    <p><strong>Sign up by December 20 and get 500 bonus points</strong> — that's $5 toward your first reward.</p>
+    <p><strong>Sign up by December 20 and get 500 welcome points</strong>, worth $5 toward your first reward.</p>
   </div>
 
   <!-- Hero -->
   <section class="loyalty-hero">
     <span class="loyalty-hero-eyebrow">Loyalty Program</span>
     <h1>The G List</h1>
-    <p class="loyalty-hero-sub">Earn points on every order. Unlock rewards that actually feel like rewards.</p>
+    <p class="loyalty-hero-sub">Earn points on orders, invite friends, and unlock rewards.</p>
+    <p class="hero-subline">Friends with benefits is nothing new. Cake with benefits? Now we’re talking.</p>
+    <div class="loyalty-actions">
+      <a class="he-btn he-btn-gold" id="hero-join" href="#auth-form-section">Join The G List</a>
+      <a class="he-btn he-btn-outline" id="hero-signin" href="?mode=login#auth-form-section">Sign in</a>
+    </div>
   </section>
 
   <!-- How to Earn -->
@@ -536,17 +547,17 @@
           <tr>
             <td>
               Sign up
-              <span class="earn-note">Christmas bonus: sign up by Dec 20 and get 500 pts</span>
+              <span class="earn-note" id="earn-promo-note" hidden>Standard signup: 100 points after December 20</span>
             </td>
-            <td>100 pts</td>
+            <td><span id="earn-signup-points">100 pts</span></td>
           </tr>
           <tr>
             <td>Enter your birthday</td>
             <td>100 pts</td>
           </tr>
           <tr>
-            <td>Leave a Google review <a href="https://g.page/r/YOUR_GOOGLE_PLACE_ID/review" target="_blank" rel="noopener" class="earn-link">Leave one →</a></td>
-            <td>250 pts</td>
+            <td>Post and tag <a href="https://www.instagram.com/_sliceofg/" target="_blank" rel="noopener">@_sliceofg</a> <span class="earn-note">Once per member per month</span></td>
+            <td>500 pts</td>
           </tr>
           <tr>
             <td>Friend signs up with your link</td>
@@ -570,7 +581,7 @@
     <div class="loyalty-section-inner">
       <span class="loyalty-eyebrow">Spending Points</span>
       <h2>How to <em>Redeem</em></h2>
-      <p class="loyalty-section-desc">Points redeem in multiples of 500. Standard members start at 1,000 points. Christmas members can redeem from 500.</p>
+      <p class="loyalty-section-desc">Points redeem in multiples of 500. Standard members start at 1,000 points. Holiday signup members can redeem from 500. For the beta, email us before ordering to confirm your discount.</p>
 
       <div class="redeem-cards">
         <div class="redeem-card">
@@ -609,21 +620,21 @@
       <div class="tier-cards">
         <div class="tier-card">
           <span class="tier-badge">Tier 1</span>
-          <div class="tier-name">Member</div>
+          <div class="tier-name">Testing the Waters</div>
           <div class="tier-range">0 – 999 lifetime pts</div>
           <div class="tier-divider"></div>
           <div class="tier-perk">Standard point earning on every purchase. Full access to rewards and referrals.</div>
         </div>
         <div class="tier-card">
           <span class="tier-badge">Tier 2</span>
-          <div class="tier-name">Rum Cake Insider</div>
+          <div class="tier-name">It’s a Situationship</div>
           <div class="tier-range">1,000 – 4,999 lifetime pts</div>
           <div class="tier-divider"></div>
           <div class="tier-perk">1.25× points on every purchase. You're a regular — we see you.</div>
         </div>
         <div class="tier-card tier-gold">
           <span class="tier-badge">Tier 3 · Top Level</span>
-          <div class="tier-name">Gold</div>
+          <div class="tier-name">Marriage Material</div>
           <div class="tier-range">5,000+ lifetime pts</div>
           <div class="tier-divider"></div>
           <div class="tier-perk">1.5× points on every purchase. Double birthday bonus. This is the inner circle.</div>
@@ -651,7 +662,7 @@
             </li>
             <li>
               <span class="perk-icon">◆</span>
-              <span>Gold members earn <strong style="color:var(--gold)">double birthday points</strong>. Twice the celebration, same great cake.</span>
+              <span>Marriage Material members earn <strong style="color:var(--gold)">double birthday points</strong>. Twice the celebration, same great cake.</span>
             </li>
           </ul>
         </div>
@@ -675,7 +686,7 @@
     <div class="loyalty-form-inner">
       <span class="loyalty-eyebrow">Join The G List</span>
       <h2>Sign up or <em>Log in</em></h2>
-      <p class="loyalty-form-sub">New members get 100 points just for joining. <span id="form-promo-note"></span></p>
+      <p class="loyalty-form-sub"><span id="welcome-points">New members get 100 points just for joining.</span> <span id="form-promo-note"></span></p>
 
       <div class="form-tabs">
         <button class="form-tab active" id="tab-signup" type="button">Sign Up</button>
@@ -707,7 +718,7 @@
             <span class="field-hint">Earn 100 bonus points when you join via a referral.</span>
           </div>
           <button type="submit" class="btn-loyalty-submit" id="signup-btn">Join The G List</button>
-          <p class="form-status" id="signup-status"></p>
+          <p class="form-status" id="signup-status" role="status"></p>
         </form>
       </div>
 
@@ -723,24 +734,27 @@
             <input type="password" id="li-password" name="password" required placeholder="Your password"/>
           </div>
           <button type="submit" class="btn-loyalty-submit" id="login-btn">Sign In</button>
-          <a href="#" class="forgot-link">Forgot password?</a>
-          <p class="form-status" id="login-status"></p>
+          <button type="button" class="forgot-link" id="forgot-password">Email me a password reset link</button>
+          <p class="form-status" id="login-status" role="status"></p>
         </form>
       </div>
+      <form id="recovery-form" hidden>
+        <label for="new-password">New password</label>
+        <input type="password" id="new-password" autocomplete="new-password" minlength="8" required>
+        <button class="btn-loyalty-submit" type="submit">Save new password</button>
+        <p id="recovery-status" role="status"></p>
+      </form>
     </div>
   </section>
 
-  <footer>
-    <div class="footer-logo">A Slice of G</div>
-    <div class="footer-center">
-      <div class="footer-slogan">Not all rum cakes wear black.</div>
-      <div class="footer-tag">Small Batch · WHAT SWEET YUH</div>
-      <div class="footer-tagline">Every cake is her. Every slice is for you.<br>Made with rum and love.</div>
+  <footer class="he-footer">
+    <div class="he-footer-grid">
+      <div><div class="he-footer-brand">A Slice of <em>G</em></div><p>Every cake is her. Every slice is for you.<br>Made with rum and love.</p></div>
+      <div><h2>Shop</h2><a href="shop.html">All treats</a><a href="shop.html">Golden Rum Cake</a><a href="product.html?id=CIKFR3DS7ZKQQI4HPOSYIRSP">Rum Rings</a><a href="product.html?id=JUKYB5G5FCEZQEAU2V7FXM5J">Gramma Cookies</a></div>
+      <div><h2>More</h2><a href="about.html">The Story</a><a href="/events">Events</a><a href="catering.html">Corporate gifting &amp; catering</a><a href="/past-events">Past events</a><a href="loyalty.html">G List</a><a href="contact.html">Contact</a></div>
+      <div><h2>Stay in the sweetness</h2><p>Follow us for new treats and seasonal collections.</p><a href="https://www.instagram.com/_sliceofg/" target="_blank" rel="noopener noreferrer">@_sliceofg</a><a href="mailto:simone.cole2@gmail.com">simone.cole2@gmail.com</a></div>
     </div>
-    <div class="footer-right">
-      <a href="mailto:simone.cole2@gmail.com">simone.cole2@gmail.com</a><br>
-      asliceofg.com
-    </div>
+    <div class="he-footer-bottom"><p>© 2026 A Slice of G</p><p><a href="/terms.html">Terms &amp; Refunds</a> · <a href="/accessibility.html">Accessibility &amp; Inclusion</a></p></div>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -754,13 +768,15 @@
     );
 
     // ── Christmas promo: show banner if today ≤ Dec 15 2026 ─────────
-    const promoDeadline = new Date('2026-12-20T23:59:59');
-    const isPromo = new Date() <= promoDeadline;
+    const isPromo = Date.now() < Date.parse('2026-12-21T00:00:00-05:00');
 
     if (isPromo) {
       document.getElementById('promo-banner').classList.add('visible');
       const fpn = document.getElementById('form-promo-note');
-      if (fpn) fpn.textContent = 'Sign up by December 20 and get 500 bonus points.';
+      if (fpn) fpn.textContent = 'After December 20, the standard welcome reward is 100 points.';
+      document.getElementById('welcome-points').textContent = 'Get 500 welcome points when you join by December 20.';
+      document.getElementById('earn-promo-note').hidden = false;
+      document.getElementById('earn-signup-points').textContent = '500 pts';
       const rn = document.getElementById('redeem-note');
       if (rn) rn.textContent = 'Christmas members: redeem starting at 500 points ($5 off). Points redeem in multiples of 500.';
     }
@@ -773,49 +789,80 @@
       if (refInput) refInput.value = refParam;
     }
 
-    // ── Check session — show/hide form vs. already-in state ──────────
-    let pendingSignupData = null;
+    const allowedDestinations = new Set(['referral', 'rewards', 'birthday', 'points']);
+    const requestedDestination = urlParams.get('next');
+    const destination = '/loyalty-dashboard.html' +
+      (allowedDestinations.has(requestedDestination) ? '#' + requestedDestination : '');
+    const signInUrl = new URL(window.location.href);
+    signInUrl.searchParams.set('mode', 'login');
+    signInUrl.hash = 'auth-form-section';
+    document.getElementById('hero-signin').href = signInUrl;
+    const joinUrl = new URL(signInUrl);
+    joinUrl.searchParams.delete('mode');
+    document.getElementById('hero-join').href = joinUrl;
+
+    function selectAuthTab(mode) {
+      const isLogin = mode === 'login';
+      document.getElementById('tab-signup').classList.toggle('active', !isLogin);
+      document.getElementById('tab-login').classList.toggle('active', isLogin);
+      document.getElementById('panel-signup').classList.toggle('active', !isLogin);
+      document.getElementById('panel-login').classList.toggle('active', isLogin);
+    }
+
+    document.getElementById('tab-signup').onclick = () => selectAuthTab('signup');
+    document.getElementById('tab-login').onclick = () => selectAuthTab('login');
+    selectAuthTab(urlParams.get('mode'));
+
+    let recoveryMode = false;
+    const recoveryForm = document.getElementById('recovery-form');
+    sb.auth.onAuthStateChange(event => {
+      if (event !== 'PASSWORD_RECOVERY') return;
+      recoveryMode = true;
+      document.getElementById('auth-form-section').hidden = false;
+      document.getElementById('already-in-section').style.display = 'none';
+      for (const id of ['panel-signup', 'panel-login', 'tab-signup', 'tab-login']) {
+        document.getElementById(id).hidden = true;
+      }
+      recoveryForm.hidden = false;
+      recoveryForm.scrollIntoView({ block: 'center' });
+      document.getElementById('new-password').focus();
+    });
+
+    document.getElementById('forgot-password').onclick = async event => {
+      const email = document.getElementById('li-email');
+      const status = document.getElementById('login-status');
+      if (!email.reportValidity()) return;
+      event.target.disabled = true;
+      const redirectTo = new URL('/loyalty.html', location.origin);
+      const { error } = await sb.auth.resetPasswordForEmail(email.value.trim(), { redirectTo: redirectTo.href });
+      event.target.disabled = false;
+      status.textContent = error ? 'Couldn’t request a reset. Try again shortly.' :
+        'If that email has a G List account, check your inbox for a reset link.';
+      status.className = 'form-status ' + (error ? 'error' : 'success');
+    };
+    recoveryForm.onsubmit = async event => {
+      event.preventDefault();
+      if (!recoveryMode) return;
+      const button = recoveryForm.querySelector('button');
+      button.disabled = true;
+      const { error } = await sb.auth.updateUser({ password: document.getElementById('new-password').value });
+      button.disabled = false;
+      if (error) document.getElementById('recovery-status').textContent = error.message;
+      else window.location.assign(destination);
+    };
 
     async function checkSession() {
       const { data: { session } } = await sb.auth.getSession();
-      if (session) {
-        document.getElementById('auth-form-section').style.display = 'none';
-        document.getElementById('already-in-section').style.display = 'block';
-      }
+      if (!session || recoveryMode) return;
+      document.getElementById('auth-form-section').hidden = true;
+      document.getElementById('already-in-section').style.display = 'block';
+      document.getElementById('hero-join').textContent = 'View my points';
+      document.getElementById('hero-join').href = destination;
+      document.getElementById('hero-signin').textContent = 'Copy my invite link';
+      document.getElementById('hero-signin').href = '/loyalty-dashboard.html#referral';
+      if (requestedDestination) window.location.assign(destination);
     }
     checkSession();
-
-    // ── Auth state listener — fires after signUp email confirm ───────
-    sb.auth.onAuthStateChange(async (event, session) => {
-      if ((event === 'SIGNED_IN' || event === 'USER_UPDATED') && session && pendingSignupData) {
-        const { name, phone, refCode } = pendingSignupData;
-        pendingSignupData = null;
-        try {
-          await sb.rpc('complete_loyalty_signup', {
-            p_name: name,
-            p_phone: phone || null,
-            p_ref_code: refCode || null
-          });
-        } catch (err) {
-          console.warn('complete_loyalty_signup RPC error (non-fatal):', err);
-        }
-        window.location.href = 'loyalty-dashboard.html';
-      }
-    });
-
-    // ── Tab switching ────────────────────────────────────────────────
-    document.getElementById('tab-signup').addEventListener('click', () => {
-      document.getElementById('tab-signup').classList.add('active');
-      document.getElementById('tab-login').classList.remove('active');
-      document.getElementById('panel-signup').classList.add('active');
-      document.getElementById('panel-login').classList.remove('active');
-    });
-    document.getElementById('tab-login').addEventListener('click', () => {
-      document.getElementById('tab-login').classList.add('active');
-      document.getElementById('tab-signup').classList.remove('active');
-      document.getElementById('panel-login').classList.add('active');
-      document.getElementById('panel-signup').classList.remove('active');
-    });
 
     // ── Sign Up ──────────────────────────────────────────────────────
     document.getElementById('signup-form').addEventListener('submit', async e => {
@@ -845,16 +892,17 @@
       status.textContent = '';
       status.className = 'form-status';
 
-      pendingSignupData = { name, phone, refCode };
 
       const { data, error } = await sb.auth.signUp({
         email,
         password,
-        options: { data: { name } }
+        options: {
+          data: { name, loyalty_phone: phone || null, loyalty_referral: refCode || null },
+          emailRedirectTo: new URL('/loyalty-dashboard.html', window.location.origin).href
+        }
       });
 
       if (error) {
-        pendingSignupData = null;
         btn.disabled = false;
         btn.textContent = 'Join The G List';
         status.className = 'form-status error';
@@ -862,27 +910,14 @@
         return;
       }
 
-      // If session is immediately available (email confirm disabled), trigger RPC directly
       if (data.session) {
-        const { name: n, phone: ph, refCode: rc } = pendingSignupData || { name, phone, refCode };
-        pendingSignupData = null;
-        try {
-          await sb.rpc('complete_loyalty_signup', {
-            p_name: n,
-            p_phone: ph || null,
-            p_ref_code: rc || null
-          });
-        } catch (err) {
-          console.warn('complete_loyalty_signup RPC error (non-fatal):', err);
-        }
-        window.location.href = 'loyalty-dashboard.html';
-      } else {
-        // Email confirmation required
-        btn.disabled = false;
-        btn.textContent = 'Join The G List';
-        status.className = 'form-status success';
-        status.textContent = 'Almost there — check your email to confirm your account, then come back to log in.';
+        window.location.assign(destination);
+        return;
       }
+      btn.disabled = false;
+      btn.textContent = 'Join The G List';
+      status.className = 'form-status success';
+      status.textContent = 'Check your email and tap the confirmation link to open your account.';
     });
 
     // ── Log In ───────────────────────────────────────────────────────
@@ -917,7 +952,7 @@
         return;
       }
 
-      window.location.href = 'loyalty-dashboard.html';
+      window.location.assign(destination);
     });
   </script>
 
