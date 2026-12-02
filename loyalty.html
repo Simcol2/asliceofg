@@ -24,306 +24,373 @@
   <meta name="apple-mobile-web-app-title" content="A Slice of G"/>
 
   <style>
-    /* ── Hero (dark) ── */
+    /* ════════════════════════════════════════════════════
+       G List — dark forest green · gold · MCM arches
+       Premium editorial layout
+    ════════════════════════════════════════════════════ */
+
+    /* ── Hero ── */
     .loyalty-hero {
-      background: var(--forest-deep);
-      padding: 140px 40px 100px;
+      background: #040d0a;
+      padding: 160px 40px 120px;
       text-align: center;
       position: relative;
       overflow: hidden;
     }
+    /* MCM arch backdrop — large semicircle behind headline */
     .loyalty-hero::before {
       content: '';
-      position: absolute; inset: 0;
-      background: radial-gradient(ellipse 70% 60% at 50% 40%, rgba(201,169,110,0.07) 0%, transparent 70%);
+      position: absolute;
+      bottom: -60px; left: 50%; transform: translateX(-50%);
+      width: clamp(400px, 70vw, 700px);
+      height: clamp(200px, 35vw, 350px);
+      border-radius: clamp(200px, 35vw, 350px) clamp(200px, 35vw, 350px) 0 0;
+      background: rgba(201,169,110,0.05);
+      pointer-events: none;
+    }
+    .loyalty-hero::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: radial-gradient(ellipse 60% 50% at 50% 30%, rgba(201,169,110,0.06) 0%, transparent 65%);
       pointer-events: none;
     }
     .loyalty-hero-eyebrow {
       font-family: 'Jost', sans-serif;
       font-size: 9px; font-weight: 700;
-      letter-spacing: 0.35em; text-transform: uppercase;
-      color: var(--gold); margin-bottom: 22px; display: block;
+      letter-spacing: 0.4em; text-transform: uppercase;
+      color: rgba(201,169,110,0.65);
+      margin-bottom: 24px; display: flex;
+      align-items: center; justify-content: center; gap: 14px;
+    }
+    .loyalty-hero-eyebrow::before,
+    .loyalty-hero-eyebrow::after {
+      content: ''; display: inline-block;
+      width: 36px; height: 1px; background: rgba(201,169,110,0.35);
     }
     .loyalty-hero h1 {
       font-family: 'Permanent Marker', cursive;
-      font-size: clamp(52px, 9vw, 96px);
-      color: var(--gold); line-height: 1; margin: 0 0 24px;
+      font-size: clamp(60px, 10vw, 108px);
+      color: #E0C48A; line-height: 0.95; margin: 0 0 28px;
+      position: relative; z-index: 1;
     }
     .loyalty-hero-sub {
       font-family: 'Cormorant Garamond', serif;
       font-style: italic;
-      font-size: clamp(18px, 2.5vw, 24px);
-      color: rgba(255,255,255,0.72);
-      max-width: 520px; margin: 0 auto; line-height: 1.5;
+      font-size: clamp(18px, 2.4vw, 23px);
+      color: rgba(255,255,255,0.68);
+      max-width: 500px; margin: 0 auto; line-height: 1.55;
+      position: relative; z-index: 1;
     }
 
     /* ── Christmas Promo Banner ── */
     .promo-banner {
-      background: #5C1018; padding: 20px 40px;
+      background: #5C1018;
+      padding: 22px clamp(24px,6vw,80px);
       text-align: center; display: none;
+      border-top: 1px solid rgba(255,255,255,0.08);
     }
     .promo-banner.visible { display: block; }
     .promo-banner p {
       font-family: 'Cormorant Garamond', serif;
       font-size: clamp(15px, 2vw, 18px);
-      color: rgba(255,255,255,0.92); margin: 0; line-height: 1.5;
+      color: rgba(255,255,255,0.92); margin: 0; line-height: 1.6;
     }
     .promo-banner strong { color: #fff; font-weight: 700; }
     .promo-banner .promo-tag {
-      display: inline-block;
+      display: block;
       font-family: 'Jost', sans-serif;
-      font-size: 9px; font-weight: 700;
-      letter-spacing: 0.25em; text-transform: uppercase;
-      color: rgba(255,255,255,0.6); margin-bottom: 6px;
+      font-size: 8px; font-weight: 700;
+      letter-spacing: 0.3em; text-transform: uppercase;
+      color: rgba(255,255,255,0.5); margin-bottom: 6px;
     }
 
-    /* ── Content sections (LIGHT) ── */
+    /* ── Shared section ── */
     .loyalty-section {
-      background: var(--cream);
-      padding: 96px 40px;
+      background: #040d0a;
+      padding: 100px clamp(24px,8vw,100px);
+      position: relative;
     }
     .loyalty-section + .loyalty-section {
-      border-top: 1px solid rgba(7,20,16,0.1);
+      border-top: 1px solid rgba(201,169,110,0.1);
     }
-    .loyalty-section:nth-of-type(even) {
-      background: var(--warm-white, #FFFCF5);
+    /* Alternate: slightly lighter green */
+    .loyalty-section:nth-of-type(even) { background: #071410; }
+    .loyalty-section-inner { max-width: 920px; margin: 0 auto; }
+
+    /* MCM arch accent — small arch at section top */
+    .loyalty-section-inner::before {
+      content: '';
+      display: block;
+      width: 48px; height: 24px;
+      border-radius: 24px 24px 0 0;
+      border: 1px solid rgba(201,169,110,0.3);
+      border-bottom: none;
+      margin-bottom: 28px;
     }
-    .loyalty-section-inner { max-width: 900px; margin: 0 auto; }
 
     .loyalty-eyebrow {
       font-family: 'Jost', sans-serif;
-      font-size: 9px; font-weight: 700;
-      letter-spacing: 0.3em; text-transform: uppercase;
-      color: var(--emerald-pop, #236642); margin-bottom: 16px; display: block;
+      font-size: 8px; font-weight: 700;
+      letter-spacing: 0.38em; text-transform: uppercase;
+      color: rgba(201,169,110,0.6); margin-bottom: 14px; display: block;
     }
     .loyalty-section h2 {
       font-family: 'Cormorant SC', serif;
-      font-size: clamp(28px, 4vw, 44px);
-      font-weight: 400; color: var(--forest, #071410);
-      margin: 0 0 14px; line-height: 1.1;
+      font-size: clamp(30px, 4.5vw, 52px);
+      font-weight: 300; color: #F5EDD8;
+      margin: 0 0 20px; line-height: 1.05;
     }
     .loyalty-section h2 em {
       font-family: 'Cormorant Garamond', serif;
-      font-style: italic; color: var(--gold);
+      font-style: italic; color: #C9A96E;
     }
     .loyalty-section-desc {
       font-family: 'Cormorant Garamond', serif;
-      font-size: 19px; color: rgba(7,20,16,0.7);
-      margin-bottom: 48px; line-height: 1.6; max-width: 600px;
+      font-size: 19px; color: rgba(255,255,255,0.65);
+      margin-bottom: 52px; line-height: 1.65; max-width: 560px;
     }
 
     /* ── Earn Table ── */
     .earn-table { width: 100%; border-collapse: collapse; }
     .earn-table th {
       font-family: 'Jost', sans-serif;
-      font-size: 9px; font-weight: 700;
-      letter-spacing: 0.25em; text-transform: uppercase;
-      color: rgba(7,20,16,0.5);
-      padding: 0 0 14px; text-align: left;
-      border-bottom: 2px solid rgba(7,20,16,0.12);
+      font-size: 8px; font-weight: 700;
+      letter-spacing: 0.3em; text-transform: uppercase;
+      color: rgba(201,169,110,0.5);
+      padding: 0 0 16px; text-align: left;
+      border-bottom: 1px solid rgba(201,169,110,0.2);
     }
     .earn-table th:last-child { text-align: right; }
     .earn-table td {
-      padding: 18px 0;
-      border-bottom: 1px solid rgba(7,20,16,0.08);
+      padding: 20px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
       font-family: 'Cormorant Garamond', serif;
-      font-size: 18px; color: rgba(7,20,16,0.85);
-      line-height: 1.4;
+      font-size: 18px; color: rgba(255,255,255,0.88);
+      line-height: 1.4; vertical-align: top;
     }
     .earn-table td:last-child {
       text-align: right;
       font-family: 'Jost', sans-serif;
-      font-size: 13px; font-weight: 700;
-      letter-spacing: 0.05em;
-      color: var(--emerald-pop, #236642);
-      white-space: nowrap;
+      font-size: 12px; font-weight: 700;
+      letter-spacing: 0.08em; color: #C9A96E;
+      white-space: nowrap; padding-top: 22px;
     }
     .earn-table tr:last-child td { border-bottom: none; }
     .earn-table td .earn-note {
       display: block; font-size: 13px;
-      color: rgba(7,20,16,0.5); font-style: italic; margin-top: 2px;
+      color: rgba(201,169,110,0.65);
+      font-style: italic; margin-top: 4px; line-height: 1.4;
     }
     .earn-table a.earn-link {
-      color: var(--gold, #C9A96E);
+      color: #C9A96E;
       font-family: 'Jost', sans-serif;
-      font-size: 11px; font-weight: 700;
-      letter-spacing: 0.1em; text-transform: uppercase;
-      text-decoration: none; border-bottom: 1px solid currentColor;
-      margin-left: 10px; vertical-align: middle;
-      transition: color 0.15s;
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      text-decoration: none; border-bottom: 1px solid rgba(201,169,110,0.5);
+      margin-left: 12px; vertical-align: middle;
+      transition: border-color 0.15s, color 0.15s;
     }
-    .earn-table a.earn-link:hover { color: var(--forest, #071410); }
+    .earn-table a.earn-link:hover { color: #E0C48A; border-bottom-color: #E0C48A; }
 
-    /* ── Redeem Section ── */
+    /* ── Redeem cards ── */
     .redeem-cards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px; margin-bottom: 32px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px; margin-bottom: 32px;
+      border: 1px solid rgba(201,169,110,0.2);
     }
     .redeem-card {
-      background: #fff;
-      border: 1px solid rgba(7,20,16,0.1);
-      border-radius: 2px;
-      padding: 28px 22px;
-      box-shadow: 0 2px 8px rgba(7,20,16,0.05);
+      background: rgba(255,255,255,0.03);
+      padding: 32px 24px; text-align: center;
+      border-right: 1px solid rgba(201,169,110,0.1);
+      position: relative; overflow: hidden;
+    }
+    .redeem-card:last-child { border-right: none; }
+    /* MCM arch inside each card */
+    .redeem-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 70%; height: 50%;
+      border-radius: 999px 999px 0 0;
+      background: rgba(201,169,110,0.03);
+      pointer-events: none;
     }
     .redeem-card-pts {
       font-family: 'Permanent Marker', cursive;
-      font-size: 34px; color: var(--gold);
-      line-height: 1; margin-bottom: 6px;
+      font-size: 32px; color: #C9A96E;
+      line-height: 1; margin-bottom: 6px; position: relative; z-index: 1;
     }
     .redeem-card-eq {
       font-family: 'Cormorant SC', serif;
-      font-size: 14px; font-weight: 500;
-      color: rgba(7,20,16,0.5); letter-spacing: 0.06em;
+      font-size: 11px; font-weight: 500;
+      color: rgba(255,255,255,0.4); letter-spacing: 0.08em;
+      position: relative; z-index: 1;
     }
     .redeem-card-off {
       font-family: 'Cormorant Garamond', serif;
-      font-size: 22px; color: var(--forest, #071410); margin-top: 4px;
+      font-size: 24px; color: rgba(255,255,255,0.9);
+      margin-top: 6px; position: relative; z-index: 1;
     }
     .redeem-note {
       font-family: 'Cormorant Garamond', serif;
-      font-size: 16px; color: rgba(7,20,16,0.6);
-      font-style: italic; line-height: 1.6;
+      font-size: 16px; color: rgba(255,255,255,0.5);
+      font-style: italic; line-height: 1.6; margin-top: 24px;
     }
 
-    /* ── Tiers ── */
+    /* ── Tiers — editorial 3-col ── */
     .tier-cards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border: 1px solid rgba(201,169,110,0.2);
     }
     .tier-card {
-      background: #fff;
-      border: 1px solid rgba(7,20,16,0.1);
-      border-radius: 2px;
-      padding: 32px 28px;
-      box-shadow: 0 2px 8px rgba(7,20,16,0.05);
-      transition: box-shadow 0.2s, border-color 0.2s;
+      background: rgba(255,255,255,0.025);
+      border-right: 1px solid rgba(201,169,110,0.1);
+      padding: 44px 32px; position: relative; overflow: hidden;
+      transition: background 0.25s;
     }
-    .tier-card:hover {
-      box-shadow: 0 4px 20px rgba(7,20,16,0.1);
-      border-color: rgba(201,169,110,0.5);
+    .tier-card:last-child { border-right: none; }
+    .tier-card:hover { background: rgba(255,255,255,0.05); }
+    /* MCM arch per tier card */
+    .tier-card::after {
+      content: '';
+      position: absolute;
+      top: -1px; left: 50%; transform: translateX(-50%);
+      width: 60px; height: 30px;
+      border-radius: 0 0 30px 30px;
+      background: rgba(201,169,110,0.08);
+      pointer-events: none;
     }
-    .tier-card.tier-gold {
-      border-color: rgba(201,169,110,0.4);
-      background: #fffdf7;
-    }
+    .tier-card.tier-gold { background: rgba(201,169,110,0.06); }
     .tier-badge {
       font-family: 'Jost', sans-serif;
-      font-size: 8px; font-weight: 700;
-      letter-spacing: 0.3em; text-transform: uppercase;
-      color: var(--gold); margin-bottom: 14px; display: block;
+      font-size: 7px; font-weight: 700;
+      letter-spacing: 0.35em; text-transform: uppercase;
+      color: rgba(201,169,110,0.6); margin-bottom: 20px; display: block;
     }
     .tier-name {
       font-family: 'Cormorant SC', serif;
-      font-size: 26px; font-weight: 500;
-      color: var(--forest, #071410); margin-bottom: 6px;
+      font-size: 24px; font-weight: 300;
+      color: #F5EDD8; margin-bottom: 6px; letter-spacing: 0.03em;
     }
     .tier-range {
       font-family: 'Jost', sans-serif;
-      font-size: 11px; color: rgba(7,20,16,0.45);
-      letter-spacing: 0.1em; margin-bottom: 20px;
+      font-size: 10px; color: rgba(255,255,255,0.4);
+      letter-spacing: 0.1em; margin-bottom: 28px;
     }
     .tier-divider {
-      width: 32px; height: 1px;
-      background: var(--gold); margin-bottom: 20px; opacity: 0.5;
+      width: 24px; height: 1px;
+      background: rgba(201,169,110,0.4); margin-bottom: 24px;
     }
     .tier-perk {
       font-family: 'Cormorant Garamond', serif;
-      font-size: 17px; color: rgba(7,20,16,0.75); line-height: 1.6;
+      font-size: 17px; color: rgba(255,255,255,0.72); line-height: 1.65;
     }
 
     /* ── Birthday ── */
     .birthday-inner {
       display: grid; grid-template-columns: 1fr 1fr;
-      gap: 60px; align-items: center;
+      gap: 80px; align-items: center;
     }
     .birthday-perks { list-style: none; padding: 0; margin: 0; }
     .birthday-perks li {
       font-family: 'Cormorant Garamond', serif;
-      font-size: 18px; color: rgba(7,20,16,0.8);
-      padding: 14px 0; border-bottom: 1px solid rgba(7,20,16,0.08);
-      display: flex; align-items: flex-start; gap: 14px; line-height: 1.5;
+      font-size: 18px; color: rgba(255,255,255,0.82);
+      padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,0.07);
+      display: flex; align-items: flex-start; gap: 14px; line-height: 1.55;
     }
     .birthday-perks li:last-child { border-bottom: none; }
-    .birthday-perks .perk-icon { color: var(--gold); font-size: 14px; flex-shrink: 0; margin-top: 3px; }
-    .birthday-visual { text-align: center; }
+    .birthday-perks .perk-icon { color: #C9A96E; font-size: 14px; flex-shrink: 0; margin-top: 4px; }
+    .birthday-visual { text-align: center; position: relative; }
+    /* Arch behind the HBD text */
+    .birthday-visual::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 180px; height: 90px;
+      border-radius: 90px 90px 0 0;
+      border: 1px solid rgba(201,169,110,0.15);
+      pointer-events: none;
+    }
     .birthday-big {
       font-family: 'Permanent Marker', cursive;
       font-size: clamp(64px, 10vw, 100px);
-      color: rgba(7,20,16,0.07); line-height: 1; display: block;
+      color: rgba(201,169,110,0.1); line-height: 1; display: block;
     }
     .birthday-label {
       font-family: 'Cormorant Garamond', serif;
       font-style: italic; font-size: 20px;
-      color: rgba(7,20,16,0.4); margin-top: -10px;
+      color: rgba(201,169,110,0.4); margin-top: -8px;
     }
 
-    /* ── Already Logged In (dark) ── */
+    /* ── Already Logged In ── */
     .loyalty-already-in {
-      text-align: center; padding: 80px 40px;
-      background: var(--forest-deep);
+      text-align: center; padding: 100px 40px;
+      background: #040d0a;
     }
     .loyalty-already-in h2 {
       font-family: 'Cormorant SC', serif;
-      font-size: clamp(28px, 4vw, 42px);
-      font-weight: 300; color: rgba(255,255,255,0.9); margin-bottom: 16px;
+      font-size: clamp(28px, 4vw, 48px);
+      font-weight: 300; color: #F5EDD8; margin-bottom: 16px;
     }
     .loyalty-already-in p {
       font-family: 'Cormorant Garamond', serif;
       font-style: italic; font-size: 20px;
-      color: rgba(255,255,255,0.65); margin-bottom: 32px;
+      color: rgba(255,255,255,0.6); margin-bottom: 36px;
     }
     .loyalty-already-in a {
-      display: inline-block; padding: 15px 36px;
-      background: var(--gold); color: var(--forest-deep);
+      display: inline-block; padding: 16px 44px;
+      background: #C9A96E; color: #040d0a;
       font-family: 'Jost', sans-serif;
       font-size: 10px; font-weight: 700;
-      letter-spacing: 0.22em; text-transform: uppercase;
+      letter-spacing: 0.24em; text-transform: uppercase;
       text-decoration: none; transition: background 0.2s;
     }
-    .loyalty-already-in a:hover { background: var(--gold-light); }
+    .loyalty-already-in a:hover { background: #E0C48A; }
 
-    /* ── Form Section (dark) ── */
+    /* ── Form Section ── */
     .loyalty-form-section {
-      background: var(--forest-deep); padding: 96px 40px;
+      background: #071410;
+      padding: 100px clamp(24px,8vw,100px);
+      border-top: 1px solid rgba(201,169,110,0.1);
     }
-    .loyalty-form-inner { max-width: 500px; margin: 0 auto; }
+    .loyalty-form-inner { max-width: 480px; margin: 0 auto; }
     .loyalty-form-section h2 {
       font-family: 'Cormorant SC', serif;
-      font-size: clamp(28px, 4vw, 42px);
-      font-weight: 300; color: rgba(255,255,255,0.92);
-      margin-bottom: 8px; line-height: 1.1;
+      font-size: clamp(28px, 4vw, 46px);
+      font-weight: 300; color: #F5EDD8;
+      margin-bottom: 10px; line-height: 1.05;
     }
     .loyalty-form-section h2 em {
       font-family: 'Cormorant Garamond', serif;
-      font-style: italic; color: var(--gold);
+      font-style: italic; color: #C9A96E;
     }
     .loyalty-form-sub {
       font-family: 'Cormorant Garamond', serif;
-      font-size: 17px; color: rgba(255,255,255,0.65);
-      margin-bottom: 36px; line-height: 1.6;
+      font-size: 17px; color: rgba(255,255,255,0.6);
+      margin-bottom: 40px; line-height: 1.65;
     }
 
     /* Tabs */
     .form-tabs {
       display: flex; gap: 0;
-      border-bottom: 1px solid rgba(201,169,110,0.3); margin-bottom: 32px;
+      border-bottom: 1px solid rgba(201,169,110,0.25); margin-bottom: 32px;
     }
     .form-tab {
       font-family: 'Jost', sans-serif;
-      font-size: 10px; font-weight: 700;
-      letter-spacing: 0.22em; text-transform: uppercase;
-      color: rgba(255,255,255,0.65);
+      font-size: 9px; font-weight: 700;
+      letter-spacing: 0.25em; text-transform: uppercase;
+      color: rgba(255,255,255,0.5);
       background: none; border: none;
-      padding: 12px 24px 12px 0;
-      cursor: pointer;
+      padding: 12px 24px 12px 0; cursor: pointer;
       border-bottom: 2px solid transparent; margin-bottom: -1px;
       transition: color 0.2s, border-color 0.2s;
     }
-    .form-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
-    .form-tab:hover:not(.active) { color: rgba(255,255,255,0.85); }
+    .form-tab.active { color: #C9A96E; border-bottom-color: #C9A96E; }
+    .form-tab:hover:not(.active) { color: rgba(255,255,255,0.8); }
 
     .form-panel { display: none; }
     .form-panel.active { display: block; }
@@ -331,69 +398,74 @@
     .lform-group { margin-bottom: 18px; }
     .lform-group label {
       display: block; font-family: 'Jost', sans-serif;
-      font-size: 9px; font-weight: 700;
-      letter-spacing: 0.22em; text-transform: uppercase;
-      color: rgba(255,255,255,0.75); margin-bottom: 8px;
+      font-size: 8px; font-weight: 700;
+      letter-spacing: 0.28em; text-transform: uppercase;
+      color: rgba(255,255,255,0.65); margin-bottom: 10px;
     }
     .lform-group input {
-      width: 100%; padding: 13px 16px;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(201,169,110,0.25);
+      width: 100%; padding: 14px 16px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(201,169,110,0.2);
       font-family: 'Jost', sans-serif;
       font-size: 14px; color: rgba(255,255,255,0.92);
       transition: border-color 0.2s; box-sizing: border-box;
+      border-radius: 0;
     }
-    .lform-group input::placeholder { color: rgba(255,255,255,0.3); }
-    .lform-group input:focus { outline: none; border-color: var(--gold); }
+    .lform-group input::placeholder { color: rgba(255,255,255,0.25); }
+    .lform-group input:focus { outline: none; border-color: #C9A96E; background: rgba(201,169,110,0.04); }
     .lform-group .field-hint {
       font-family: 'Cormorant Garamond', serif;
-      font-size: 13px; color: rgba(255,255,255,0.45);
-      font-style: italic; margin-top: 5px;
+      font-size: 13px; color: rgba(255,255,255,0.4);
+      font-style: italic; margin-top: 6px;
     }
 
     .btn-loyalty-submit {
-      width: 100%; padding: 17px;
-      background: var(--gold); color: var(--forest-deep);
+      width: 100%; padding: 18px;
+      background: #C9A96E; color: #040d0a;
       font-family: 'Jost', sans-serif;
-      font-size: 10px; font-weight: 700;
-      letter-spacing: 0.22em; text-transform: uppercase;
-      border: none; cursor: pointer; margin-top: 8px;
-      transition: background 0.2s;
+      font-size: 9px; font-weight: 700;
+      letter-spacing: 0.28em; text-transform: uppercase;
+      border: none; cursor: pointer; margin-top: 10px;
+      transition: background 0.2s, transform 0.15s;
     }
-    .btn-loyalty-submit:hover { background: var(--gold-light); }
-    .btn-loyalty-submit:disabled { background: rgba(201,169,110,0.35); cursor: not-allowed; }
+    .btn-loyalty-submit:hover { background: #E0C48A; transform: translateY(-1px); }
+    .btn-loyalty-submit:disabled { background: rgba(201,169,110,0.3); cursor: not-allowed; transform: none; }
 
     .form-status {
       font-family: 'Cormorant Garamond', serif;
       font-size: 16px; text-align: center;
       margin-top: 14px; min-height: 24px; line-height: 1.5;
     }
-    .form-status.error { color: #e07070; }
-    .form-status.success { color: var(--gold); }
+    .form-status.error { color: #e08080; }
+    .form-status.success { color: #C9A96E; }
 
     .forgot-link {
-      display: block; text-align: right; margin-top: 10px;
+      display: block; text-align: right; margin-top: 12px;
       font-family: 'Cormorant Garamond', serif;
       font-style: italic; font-size: 15px;
-      color: rgba(255,255,255,0.65); text-decoration: none;
+      color: rgba(255,255,255,0.5); text-decoration: none;
       transition: color 0.2s;
     }
-    .forgot-link:hover { color: var(--gold); }
+    .forgot-link:hover { color: #C9A96E; }
 
     /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .redeem-cards { grid-template-columns: repeat(2, 1fr); }
+      .tier-cards { grid-template-columns: 1fr; border: none; gap: 12px; }
+      .tier-card { border-right: none; border: 1px solid rgba(201,169,110,0.15); }
+    }
     @media (max-width: 768px) {
-      .loyalty-hero { padding: 120px 24px 80px; }
+      .loyalty-hero { padding: 130px 24px 100px; }
       .loyalty-section { padding: 72px 24px; }
       .loyalty-form-section { padding: 72px 24px; }
-      .birthday-inner { grid-template-columns: 1fr; gap: 36px; }
+      .birthday-inner { grid-template-columns: 1fr; gap: 40px; }
       .birthday-visual { display: none; }
-      .earn-table td { padding: 14px 0; font-size: 16px; }
-      .redeem-cards { grid-template-columns: 1fr 1fr; }
-      .tier-cards { grid-template-columns: 1fr; }
-      .loyalty-already-in { padding: 60px 24px; }
+      .earn-table td { padding: 16px 0; font-size: 16px; }
+      .loyalty-already-in { padding: 72px 24px; }
     }
-    @media (max-width: 480px) {
-      .redeem-cards { grid-template-columns: 1fr; }
+    @media (max-width: 540px) {
+      .redeem-cards { grid-template-columns: repeat(2, 1fr); }
+      .loyalty-section-inner::before { display: none; }
     }
   </style>
 </head>
@@ -432,7 +504,7 @@
   <!-- Christmas Promo Banner -->
   <div class="promo-banner" id="promo-banner">
     <span class="promo-tag">Limited Time</span>
-    <p><strong>Sign up by December 15 and get 500 bonus points</strong> — that's $5 toward your first reward.</p>
+    <p><strong>Sign up by December 20 and get 500 bonus points</strong> — that's $5 toward your first reward.</p>
   </div>
 
   <!-- Hero -->
@@ -447,7 +519,7 @@
     <div class="loyalty-section-inner">
       <span class="loyalty-eyebrow">Collecting Points</span>
       <h2>How to <em>Earn</em></h2>
-      <p class="loyalty-section-desc">Every order counts. So does showing up — there are points just for being here.</p>
+      <p class="loyalty-section-desc">Every order counts. So does showing up. There are points just for being here.</p>
 
       <table class="earn-table">
         <thead>
@@ -464,9 +536,9 @@
           <tr>
             <td>
               Sign up
-              <span class="earn-note" id="signup-note"></span>
+              <span class="earn-note">Christmas bonus: sign up by Dec 20 and get 500 pts</span>
             </td>
-            <td id="signup-pts">100 pts</td>
+            <td>100 pts</td>
           </tr>
           <tr>
             <td>Enter your birthday</td>
@@ -682,15 +754,15 @@
     );
 
     // ── Christmas promo: show banner if today ≤ Dec 15 2026 ─────────
-    const promoDeadline = new Date('2026-12-15T23:59:59');
+    const promoDeadline = new Date('2026-12-20T23:59:59');
     const isPromo = new Date() <= promoDeadline;
 
     if (isPromo) {
       document.getElementById('promo-banner').classList.add('visible');
-      document.getElementById('signup-pts').textContent = '500 pts';
-      document.getElementById('signup-note').textContent = '(Christmas promo — normally 100 pts)';
-      document.getElementById('form-promo-note').textContent = 'Sign up before December 15 and get 500 bonus points instead of 100.';
-      document.getElementById('redeem-note').textContent = 'Christmas members: redeem starting at 500 points ($5 off). Points redeem in multiples of 500.';
+      const fpn = document.getElementById('form-promo-note');
+      if (fpn) fpn.textContent = 'Sign up by December 20 and get 500 bonus points.';
+      const rn = document.getElementById('redeem-note');
+      if (rn) rn.textContent = 'Christmas members: redeem starting at 500 points ($5 off). Points redeem in multiples of 500.';
     }
 
     // ── Pre-fill referral code from ?ref= URL param ──────────────────
